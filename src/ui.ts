@@ -3,9 +3,9 @@ export const $ = (s: string) => document.querySelector(s) as HTMLElement;
 export const opts = { subs: true, lefty: false, sens: 1, easyLock: false, hackPause: false, gore: true, shake: true, flash: true, vol: .9, quality: 'auto' as 'auto' | 'low' | 'high' };
 export function loadOpts() { try { Object.assign(opts, JSON.parse(localStorage.getItem('az-opts') || '{}')); } catch { } applyOpts(); }
 export function applyOpts() { inp.lefty = opts.lefty; inp.sens = opts.sens; document.body.classList.toggle('lefty', opts.lefty); setVol(opts.vol); try { localStorage.setItem('az-opts', JSON.stringify(opts)); } catch { } }
-type Line = { who: string; t: string; d: number }; const q: Line[] = []; let cur: Line | null = null, tm = 0;
-export const say = (who: string, t: string, d = Math.max(2.2, t.length * .058)) => { q.push({ who, t, d }); }; export const hush = () => { q.length = 0; cur = null; $('#sub').classList.remove('show'); }; export const talking = () => !!cur || q.length > 0;
-export function uiTick(dt: number) { if (cur) { tm -= dt; if (tm <= 0) { cur = null; $('#sub').classList.remove('show'); } } if (!cur && q.length) { cur = q.shift()!; tm = cur.d; $('#sub').innerHTML = (cur.who ? `<b>${cur.who}</b> ` : '') + cur.t; $('#sub').className = 'show' + (cur.who ? '' : ' think') + (opts.subs || !cur.who ? '' : ' off'); } }
+type Line = { who: string; t: string; d: number; at?: number }; let clock = 0; const q: Line[] = []; let cur: Line | null = null, tm = 0;
+export const say = (who: string, t: string, d = Math.max(2.2, t.length * .058)) => { q.push({ who, t, d, at: clock }); }; export const hush = () => { q.length = 0; cur = null; $('#sub').classList.remove('show'); }; export const talking = () => !!cur || q.length > 0;
+export function uiTick(dt: number) { clock += dt; while (q.length > 1 && clock - q[0].at! > 9) q.shift(); if (cur) { tm -= dt; if (tm <= 0) { cur = null; $('#sub').classList.remove('show'); } } if (!cur && q.length) { cur = q.shift()!; tm = cur.d; $('#sub').innerHTML = (cur.who ? `<b>${cur.who}</b> ` : '') + cur.t; $('#sub').className = 'show' + (cur.who ? '' : ' think') + (opts.subs || !cur.who ? '' : ' off'); } }
 export const fade = (on: boolean, ms = 900) => new Promise<void>(r => { const f = $('#fade'); f.style.transitionDuration = ms + 'ms'; f.classList.toggle('show', on); setTimeout(r, ms); });
 export const wait = (s: number) => new Promise<void>(r => setTimeout(r, s * 1000));
 /** full-screen page of story text; resolves on tap */
