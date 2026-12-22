@@ -141,5 +141,6 @@ function doorsAndLights(m: Record<string, pc.Material>) {
   // interior fluorescents, some failing
   const F = [.86, .97, .95]; lamp(-23, 3.2, 8.5, { c: [.74, .93, .84], i: 2, r: 9, vis: 'tube' }); lamp(-16, 3.2, 9, { c: F, i: 1.7, r: 7, vis: 'tube' }); lamp(-16, 3.2, -1.5, { c: F, i: 1.7, r: 7, vis: 'tube' }); lamp(-16, 3.2, -13, { c: F, i: 1.7, r: 7, vis: 'tube' }); lamp(-23, 3.2, -3, { c: [1, .86, .62], i: 2, r: 8, vis: 'tube' }); lamp(-24, 3.2, -12, { c: [.8, .96, .88], i: 1.8, r: 7, vis: 'tube' }); lamp(-24, 3.2, -17.4, { c: [1, .34, .2], i: 1.8, r: 6, vis: 'tube' }); lamp(-9.5, 3.2, 9, { c: F, i: 1.9, r: 8, vis: 'tube' });
   lamp(18, 3.4, -16, { c: [1, .82, .56], i: 3.4, r: 9, vis: 'tube' }); lamp(17, 2.7, 8.5, { c: [1, .78, .5], i: 2.4, r: 6, vis: 'tube' });
+  lamp(P.drainIn.x, .5, P.drainIn.z, { c: [.5, .72, 1], i: 1.1, r: 4.5, mains: false, vis: null });
   // sodium yard lamps
   const N = [1, .56, .2]; for (const [x, z, r] of [[-13.75, -3, [0, 0, 30]], [-4.75, 9, [0, 0, 30]], [14.8, -10.7, [-30, 0, 0]], [22.4, -10.7, [-30, 0, 0]], [13.8, 10.2, [0, 0, -30]], [-13.75, -18.4, [0, 0, 30]]] as any) lamp(x, 3.3, z, { c: N, i: 9, r: 15, spot: r, ang: 68, vis: 'cage' }); for (const x of [5.8, 12.2]) lamp(x, 3.3, 14, { c: N, i: 6, r: 11, spot: [x > 9 ? 20 : -20, 0, 0], ang: 70, vis: 'cage' }); }
