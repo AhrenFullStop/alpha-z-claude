@@ -34,3 +34,6 @@ dl{margin:18px 0;border-top:1px solid #3a382f}dl div{display:flex;justify-conten
 
 body[data-busy=lock] :is(#act,#pauseB,#waves,#hint),body[data-busy=term] :is(#act,#pauseB,#waves,#hint),body[data-busy=radio] :is(#act,#pauseB,#waves,#hint){visibility:hidden}
 .pin{min-height:34px;padding:0 9px;font-size:14px;margin-top:-26px}.gd{z-index:2}
+#planTip{max-width:calc(100vw - 480px - var(--sl) - var(--sr))}@media(max-width:800px){#planTip{font-size:15px;left:calc(16px + var(--sl));max-width:calc(100vw - 290px)}#planGo{padding:0 16px;font-size:17px}}
+.touch #act{max-width:132px;padding:0 14px;white-space:normal;text-align:center}.touch #crouch{right:calc(182px + var(--sr))}.touch.lefty #crouch{right:auto;left:calc(182px + var(--sl))}
+#title h1{padding-bottom:.14em}

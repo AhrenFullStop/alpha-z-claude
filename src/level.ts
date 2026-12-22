@@ -96,7 +96,7 @@ export async function buildLevel() {
   { const { x, z } = P.drainOut; G(EX).box(x - 1.1, 0, 14.15, x - .75, 1.5, z + .1, 3); G(EX).box(x + .75, 0, 14.15, x + 1.1, 1.5, z + .1, 3); G(EX).box(x - 1.1, 1.3, 14.15, x + 1.1, 1.6, z + .1, 3); G('black').box(x - .75, 0, 14.16, x + .75, 1.3, 14.5, 1, 'Z'); for (let i = -4; i <= 4; i++) G('steel').box(x + i * .16 - .015, 0, z - .1, x + i * .16 + .015, 1.3, z - .07, 1); col(x - 1.1, 14.1, x + 1.1, z, 1.6);
     const d = P.drainIn; G('black').box(d.x - .55, 0, d.z - .55, d.x + .55, .03, d.z + .55, 1, 'Y'); for (let i = -3; i <= 3; i++) G('steel').box(d.x + i * .16 - .02, .02, d.z - .6, d.x + i * .16 + .02, .06, d.z + .6, 1); }
   // disposal pit rim
-  { const { x, z } = { x: -23.5, z: 8.2 }; G('concrete_floor_worn_001').box(x - 3.2, 0, z - 2.2, x + 3.2, .28, z - 1.95, 2); G('concrete_floor_worn_001').box(x - 3.2, 0, z - 2.2, x - 2.95, .28, z + 2.2, 2); G('black').box(x - 2.95, .021, z - 1.95, x + 3.1, .03, z + 2.2, 1, 'Y'); }
+  { const { x, z } = { x: -23.5, z: 8.2 }; G('concrete_floor_worn_001').box(x - 3.2, 0, z - 2.2, x + 3.2, .28, z - 1.95, 2); G('concrete_floor_worn_001').box(x - 3.2, 0, z - 2.2, x - 2.95, .28, z + 2.2, 2); G('concrete_floor_worn_001').box(x - 2.95, .021, z - 1.95, x + 3.1, .03, z + 2.2, 2.6, 'Y'); }
   // cabinets (morgue drawers) in the corridor
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const z = -8.4 + i * .82; G('steel').box(-17.86, .1 + j * .78, z, -17.72, .82 + j * .78, z + .76, 1); G('black').box(-17.73, .42 + j * .78, z + .25, -17.69, .47 + j * .78, z + .5, 1); }
   // ---- materials
