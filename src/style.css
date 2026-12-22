@@ -31,3 +31,6 @@ dl{margin:18px 0;border-top:1px solid #3a382f}dl div{display:flex;justify-conten
 @media (max-height:430px){.sheet h2{font-size:28px;margin-bottom:8px}.sheet p{font-size:18px;margin-bottom:8px}#sub{font-size:19px}.opts label{min-height:36px}#term>div{font-size:13px;padding:11px 14px}.tw button{min-height:36px}.gc{min-height:44px;padding-block:4px}#tray{gap:5px}dl{margin:8px 0}dl div{padding:3px 0;font-size:18px}#title p{font-size:18px;margin-bottom:12px}}
 @media (max-width:640px){.opts{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 .pin{pointer-events:auto}
+
+body[data-busy=lock] :is(#act,#pauseB,#waves,#hint),body[data-busy=term] :is(#act,#pauseB,#waves,#hint),body[data-busy=radio] :is(#act,#pauseB,#waves,#hint){visibility:hidden}
+.pin{min-height:34px;padding:0 9px;font-size:14px;margin-top:-26px}.gd{z-index:2}
