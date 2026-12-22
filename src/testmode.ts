@@ -1,0 +1,4 @@
+// Dev only (?test): keep frames running while the window is hidden, and allow fast-forwarding game logic.
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('test')) { const mc = new MessageChannel(); let q: any[] = []; mc.port1.onmessage = () => { const c = q; q = []; const t = performance.now(); c.forEach(f => { try { f(t); } catch (e) { console.error('raf', (e as Error).stack); } }); }; (window as any).requestAnimationFrame = (f: any) => { q.push(f); mc.port2.postMessage(0); return 1; };
+  (window as any).sim = async (s: number, until?: () => boolean) => { const A = (window as any).AZ; const n = Math.round(s * 30); for (let i = 0; i < n; i++) { A.tick(1 / 30); if (until?.()) return i / 30; if (i % 4 === 0) await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); } return s; }; }
+export { };

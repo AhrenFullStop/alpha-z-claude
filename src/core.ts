@@ -1,0 +1,48 @@
+import * as pc from 'playcanvas';
+export { pc };
+export type V2 = { x: number; z: number };
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const damp = (a: number, b: number, k: number, dt: number) => lerp(a, b, 1 - Math.exp(-k * dt));
+export const dist = (a: V2, b: V2) => Math.hypot(a.x - b.x, a.z - b.z);
+export const angDiff = (a: number, b: number) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
+export const dampAng = (a: number, b: number, k: number, dt: number) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
+export const yawTo = (a: V2, b: V2) => Math.atan2(b.x - a.x, b.z - a.z) * 180 / Math.PI;
+let seed = 7; export const srnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; export const reseed = (s: number) => { seed = s; };
+export const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+export const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+export type Quality = 'low' | 'high';
+export const Q = { q: 'high' as Quality };
+export const base = import.meta.env.BASE_URL;
+export let app: pc.AppBase; export let device: pc.GraphicsDevice; export let gpu = '';
+export async function boot(canvas: HTMLCanvasElement) {
+  const p = new URLSearchParams(location.search);
+  const types = p.get('gl') ? ['webgl2'] : ['webgpu', 'webgl2'];
+  device = await pc.createGraphicsDevice(canvas, { deviceTypes: types, antialias: false, powerPreference: 'high-performance' } as any);
+  gpu = device.isWebGPU ? 'WebGPU' : 'WebGL2';
+  const o = new pc.AppOptions(); o.graphicsDevice = device; o.batchManager = pc.BatchManager as any;
+  o.componentSystems = [pc.RenderComponentSystem, pc.CameraComponentSystem, pc.LightComponentSystem, pc.AnimComponentSystem, pc.ParticleSystemComponentSystem] as any;
+  o.resourceHandlers = [pc.TextureHandler, pc.ContainerHandler, pc.AnimClipHandler, pc.BinaryHandler] as any;
+  app = new pc.AppBase(canvas); app.init(o);
+  app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW); app.setCanvasResolution(pc.RESOLUTION_AUTO);
+  pc.basisInitialize({ glueUrl: base + 'basis/basis.wasm.js', wasmUrl: base + 'basis/basis.wasm.wasm', fallbackUrl: base + 'basis/basis.js', lazyInit: false } as any);
+  setRes(); window.addEventListener('resize', () => { app.resizeCanvas(); });
+  return app;
+}
+export function setRes() { const cap = Q.q === 'high' ? 1.6 : 1.1; device.maxPixelRatio = Math.min(window.devicePixelRatio, cap); app?.resizeCanvas(); }
+export const load = { done: 0, total: 0, cb: (_: number) => { }, bytes: 0 };
+export function asset(type: string, url: string, data?: any): Promise<any> {
+  load.total++;
+  return new Promise((ok, no) => { const a = new pc.Asset(url, type as any, { url: base + url }, data); a.once('load', () => { load.done++; load.cb(load.done / load.total); ok(a.resource); }); a.once('error', (e: any) => no(new Error(url + ': ' + e))); app.assets.add(a); app.assets.load(a); });
+}
+const tc = new Map<string, Promise<pc.Texture>>();
+export function tex(n: string, srgb = false) { let p = tc.get(n); if (!p) { p = asset('texture', `a/t/${n}.ktx2`, { srgb, mipmaps: true }).then((t: pc.Texture) => { t.addressU = t.addressV = pc.ADDRESS_REPEAT; t.anisotropy = 4; return t; }); tc.set(n, p); } return p; }
+const mc = new Map<string, Promise<pc.StandardMaterial>>();
+export async function pbr(name: string, c: string, n: string, o: string, f?: (m: pc.StandardMaterial) => void): Promise<pc.StandardMaterial> {
+  let p = mc.get(name); if (p) return p;
+  p = (async () => { const [d, nm, or] = await Promise.all([tex(c, true), tex(n), tex(o)]); const m = new pc.StandardMaterial(); m.name = name; m.diffuseMap = d; m.normalMap = nm; m.useMetalness = true; m.metalness = 1; m.metalnessMap = or; m.metalnessMapChannel = 'b'; m.gloss = 1; m.glossInvert = true; m.glossMap = or; m.glossMapChannel = 'g'; m.aoMap = or; m.aoMapChannel = 'r'; f?.(m); m.update(); allMats.push(m); return m; })();
+  mc.set(name, p); return p;
+}
+export const allMats: pc.StandardMaterial[] = [];
+export const surf = (n: string, f?: any) => pbr('s_' + n, `s_${n}_c`, `s_${n}_n`, `s_${n}_o`, f);
+export const model = (n: string) => asset('container', `a/m/${n}.glb`);
