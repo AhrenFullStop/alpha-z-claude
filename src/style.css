@@ -38,3 +38,5 @@ body[data-busy=lock] :is(#act,#pauseB,#waves,#hint),body[data-busy=term] :is(#ac
 .touch #act{max-width:132px;padding:0 14px;white-space:normal;text-align:center}.touch #crouch{right:calc(182px + var(--sr))}.touch.lefty #crouch{right:auto;left:calc(182px + var(--sl))}
 #title h1{padding-bottom:.14em}
 #lowmem{position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(560px,90vw);padding:12px 18px;background:var(--bone);color:var(--ink);font-size:17px;line-height:1.25;border:0;border-radius:3px}
+#throw{right:calc(108px + var(--sr));bottom:calc(146px + var(--sb))}.lefty #throw{right:auto;left:calc(108px + var(--sl))}body:not(.touch) #throw{display:none}#throw.wait{opacity:.35}.zoom #throw,.hid :is(#throw,#crouch,#lens){visibility:hidden}
+body.hid #play::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(4,5,4,.95) 0 5.5vh,rgba(4,5,4,0) 7vh 14.500vh,rgba(4,5,4,.95) 16vh),radial-gradient(ellipse at center,transparent 45%,rgba(3,4,3,.96) 88%)}

@@ -20,6 +20,7 @@ You are Jonah Reyes. The infection killed you, and then it didn't. You wake in a
 | Look | Right thumb | Mouse |
 | Act | The button that appears | E |
 | Crouch | Runner button | C |
+| Throw rubble to distract or stun | Stone button | Q |
 | Look closer and mark guards | Hold the lens button | Hold right mouse button |
 | Release a wave | Hold 1 or 2 on screen | Hold 1 or 2 |
 | Pause | Top right | Esc |
