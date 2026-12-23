@@ -37,3 +37,4 @@ body[data-busy=lock] :is(#act,#pauseB,#waves,#hint),body[data-busy=term] :is(#ac
 #planTip{max-width:calc(100vw - 480px - var(--sl) - var(--sr))}@media(max-width:800px){#planTip{font-size:15px;left:calc(16px + var(--sl));max-width:calc(100vw - 290px)}#planGo{padding:0 16px;font-size:17px}}
 .touch #act{max-width:132px;padding:0 14px;white-space:normal;text-align:center}.touch #crouch{right:calc(182px + var(--sr))}.touch.lefty #crouch{right:auto;left:calc(182px + var(--sl))}
 #title h1{padding-bottom:.14em}
+#lowmem{position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(560px,90vw);padding:12px 18px;background:var(--bone);color:var(--ink);font-size:17px;line-height:1.25;border:0;border-radius:3px}

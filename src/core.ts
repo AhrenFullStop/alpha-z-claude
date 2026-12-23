@@ -20,6 +20,8 @@ export async function boot(canvas: HTMLCanvasElement) {
   const types = p.get('gl') ? ['webgl2'] : ['webgpu', 'webgl2'];
   device = await pc.createGraphicsDevice(canvas, { deviceTypes: types, antialias: false, powerPreference: 'high-performance' } as any);
   gpu = device.isWebGPU ? 'WebGPU' : 'WebGL2';
+  // When memory runs out, WebGPU leaves whatever failed invisible. Tell the player rather than show half a scene.
+  (device as any).wgpu?.addEventListener('uncapturederror', (e: any) => { const k = e.error?.constructor?.name; if (k !== 'GPUOutOfMemoryError' && !/OUTOFMEMORY|out of memory/i.test(e.error?.message || '') || document.querySelector('#lowmem')) return; const b = document.createElement('button'); b.id = 'lowmem'; b.textContent = 'This device ran out of memory, so parts of the scene are missing. Close other tabs or apps, then tap here to reload.'; b.onclick = () => location.reload(); document.body.append(b); });
   const o = new pc.AppOptions(); o.graphicsDevice = device; o.batchManager = pc.BatchManager as any;
   o.componentSystems = [pc.RenderComponentSystem, pc.CameraComponentSystem, pc.LightComponentSystem, pc.AnimComponentSystem, pc.ParticleSystemComponentSystem] as any;
   o.resourceHandlers = [pc.TextureHandler, pc.ContainerHandler, pc.AnimClipHandler, pc.BinaryHandler] as any;
