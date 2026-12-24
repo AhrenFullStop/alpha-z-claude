@@ -8,22 +8,33 @@ They threw you out with the dead. Take the base back with them.
 
 You are Jonah Reyes. The infection killed you, and then it didn't. You wake in a disposal pit inside a military base, and the infected treat you as one of their own. Your wife Mara was here too.
 
-**Night.** Get out. Sneak past the guards, pick a lock with a piece of bone, read the records, and decide what happens to the twelve people in the cell block. Whoever you free will help you later. Whoever you don't will follow you.
+**The escape.** Get out. Sneak past the guards, pick a lock with a piece of bone, read the records, and decide what happens to the twelve people in the cell block. Whoever you free will help you later. Whoever you don't will follow you.
 
-**Dawn.** Come back with an army. Scout from the ridge, place your horde in two waves, then sneak inside yourself and choose the moment to let them go.
+**Three raids.** The base that threw you out, the clinic where Mara is held, and Harrow Command. Scout from the ridge, choose who goes in the first wave, who goes in the second and which way each goes in. Then sneak inside yourself and pick the moment to let them go.
+
+**An ending you choose.** There is a cure, and there are two doses.
+
+Along the way you find outfits, headgear, melee weapons and guns, and you can change Jonah's eyes, skin, clothes and face paint at the chest by the camp fire.
 
 ## Controls
 
 | | Phone | Keyboard and mouse |
 |---|---|---|
 | Move | Left thumb, push far to run | WASD, Shift to run |
-| Look | Right thumb | Mouse |
-| Act | The button that appears | E |
+| Look | Right thumb. The bottom corner is only ever for looking | Mouse |
+| Act, strike | The big button | E, or left click to strike |
 | Crouch | Runner button | C |
 | Throw rubble to distract or stun | Stone button | Q |
-| Look closer and mark guards | Hold the lens button | Hold right mouse button |
+| Play dead beside a body | Play dead | X |
+| Look closer and mark guards | Tap the lens button | Hold right click, or V |
+| Raise the gun | Tap the gun button | Hold right click |
+| Fire | The big button, or tap the open screen | Left click |
+| Reload | Arrow button | R |
 | Release a wave | Hold 1 or 2 on screen | Hold 1 or 2 |
-| Pause | Top right | Esc |
+| The Call, once you have it | Hold the violet button | Hold 3 or T |
+| Pause, change gear | Top right | Esc |
+
+Jonah sees in the dark on his own. The sight, outlines, aim assist, the wave camera and separate volumes for music and effects are all in Options.
 
 Gamepads work too. On a phone, add the page to your home screen to play full screen. After the first load it also works offline.
 
@@ -37,9 +48,9 @@ npm run dev
 npm run build
 ```
 
-- `src/` is the game. `level.ts` builds the base, `world.ts` holds guards, the horde and the alarm, `game.ts` holds the player and the story, `plan.ts` the attack map.
+- `src/` is the game. `sites.ts` lays out the three bases with the kit in `level.ts`, `world.ts` holds guards, the horde and the alarm, `game.ts` the player and camera, `story.ts` the missions and scenes, `gear.ts` and `ward.ts` the equipment, `plan.ts` the attack map, `look.ts` the outlines, eyes and sight.
 - `tools/pipeline/` holds the scripts that prepared the art. They expect the source files listed in the credits.
-- Baked light lives in `public/a/bake`. To redo it after moving lamps or walls, run the dev server, open `/?bake` and call `bake()` in the console.
+- Baked light lives in `public/a/bake`. To redo it after moving lamps or walls, run the dev server, open `/?bake&test` and call `bake(0)`, `bake(1)` and `bake(2)` in the console, one after the other.
 - Add `?gl=1` to the address to force WebGL2 instead of WebGPU.
 
 ## Licence
