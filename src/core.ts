@@ -12,7 +12,7 @@ let seed = 7; export const srnd = () => { seed = (seed * 16807) % 2147483647; re
 export const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
 export const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 export type Quality = 'low' | 'high';
-export const Q = { q: 'high' as Quality };
+export const Q = { q: 'high' as Quality, touch: matchMedia('(pointer:coarse)').matches, /** how far the picture has been cut back to keep it smooth: 0 is everything */ cut: 0 };
 export const base = import.meta.env.BASE_URL;
 export let app: pc.AppBase; export let device: pc.GraphicsDevice; export let gpu = '';
 export async function boot(canvas: HTMLCanvasElement) {

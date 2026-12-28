@@ -95,3 +95,5 @@ body[data-hud=film] #hint{opacity:0}
 .eye{position:absolute;left:0;top:0;opacity:0;padding:4px 10px 5px;border-radius:3px;background:var(--rust);color:var(--ink);font-size:17px;font-weight:700;white-space:nowrap;pointer-events:none}.eye.h2{background:var(--cold)}.eye::after{content:'';position:absolute;left:50%;top:100%;border:7px solid transparent;border-top-color:var(--rust);transform:translateX(-50%)}.eye.h2::after{border-top-color:var(--cold)}
 #won{justify-content:space-between;padding-top:calc(14px + var(--st));background:linear-gradient(rgba(6,5,4,.7),transparent 42%,transparent 52%,rgba(6,5,4,.88) 82%)}#won .wbx{display:flex;flex-direction:column;align-items:center}
 body:has(#toast.show) #hint{top:calc(150px + var(--st))}
+
+#fps{position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9;pointer-events:none;font:400 12px 'IBM Plex Mono',monospace;color:#cfe;text-shadow:0 1px 2px #000,0 0 4px #000}#fps:empty{display:none}
