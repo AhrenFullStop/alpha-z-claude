@@ -97,3 +97,5 @@ body[data-hud=film] #hint{opacity:0}
 body:has(#toast.show) #hint{top:calc(150px + var(--st))}
 
 #fps{position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9;pointer-events:none;font:400 12px 'IBM Plex Mono',monospace;color:#cfe;text-shadow:0 1px 2px #000,0 0 4px #000}#fps:empty{display:none}
+/* staying low: a ring round the crouch button that is shut */
+#crouch.low{background:rgba(228,220,203,.3)}#crouch.lock{background:var(--bone);color:var(--ink);box-shadow:0 0 0 4px rgba(12,13,12,.6),0 0 0 7px var(--rust)}
