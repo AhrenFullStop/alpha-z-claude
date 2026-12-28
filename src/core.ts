@@ -22,6 +22,8 @@ export async function boot(canvas: HTMLCanvasElement) {
   gpu = device.isWebGPU ? 'WebGPU' : 'WebGL2';
   // When memory runs out, WebGPU leaves whatever failed invisible. Tell the player rather than show half a scene.
   (device as any).wgpu?.addEventListener('uncapturederror', (e: any) => { const k = e.error?.constructor?.name; if (k !== 'GPUOutOfMemoryError' && !/OUTOFMEMORY|out of memory/i.test(e.error?.message || '') || document.querySelector('#lowmem')) return; const b = document.createElement('button'); b.id = 'lowmem'; b.textContent = 'This device ran out of memory, so parts of the scene are missing. Close other tabs or apps, then tap here to reload.'; b.onclick = () => location.reload(); document.body.append(b); });
+  // A phone may take the graphics away while the game is in the background. What comes back afterwards has holes in it, so start clean from the last save.
+  device.on('devicelost', () => { if (document.querySelector('#lowmem')) return; const b = document.createElement('button'); b.id = 'lowmem'; b.textContent = 'Your device took the graphics away for a moment. Tap here to pick up from your last save.'; b.onclick = () => location.reload(); document.body.append(b); });
   const o = new pc.AppOptions(); o.graphicsDevice = device; o.batchManager = pc.BatchManager as any;
   o.componentSystems = [pc.RenderComponentSystem, pc.CameraComponentSystem, pc.LightComponentSystem, pc.AnimComponentSystem, pc.ParticleSystemComponentSystem] as any;
   o.resourceHandlers = [pc.TextureHandler, pc.ContainerHandler, pc.AnimClipHandler, pc.BinaryHandler] as any;
@@ -31,14 +33,14 @@ export async function boot(canvas: HTMLCanvasElement) {
   setRes(); window.addEventListener('resize', () => { app.resizeCanvas(); });
   return app;
 }
-export function setRes() { const cap = Q.q === 'high' ? 1.6 : 1.1; device.maxPixelRatio = Math.min(window.devicePixelRatio, cap); app?.resizeCanvas(); }
+export function setRes() { const cap = Q.q === 'high' ? Q.touch ? 1.85 : 2 : 1.25; device.maxPixelRatio = Math.min(window.devicePixelRatio, cap); app?.resizeCanvas(); }
 export const load = { done: 0, total: 0, cb: (_: number) => { }, bytes: 0 };
 export function asset(type: string, url: string, data?: any): Promise<any> {
   load.total++;
   return new Promise((ok, no) => { const a = new pc.Asset(url, type as any, { url: base + url }, data); a.once('load', () => { load.done++; load.cb(load.done / load.total); ok(a.resource); }); a.once('error', (e: any) => no(new Error(url + ': ' + e))); app.assets.add(a); app.assets.load(a); });
 }
 const tc = new Map<string, Promise<pc.Texture>>();
-export function tex(n: string, srgb = false) { let p = tc.get(n); if (!p) { p = asset('texture', `a/t/${n}.ktx2`, { srgb, mipmaps: true }).then((t: pc.Texture) => { t.addressU = t.addressV = pc.ADDRESS_REPEAT; t.anisotropy = 4; return t; }); tc.set(n, p); } return p; }
+export function tex(n: string, srgb = false) { let p = tc.get(n); if (!p) { p = asset('texture', `a/t/${n}.ktx2`, { srgb, mipmaps: true }).then((t: pc.Texture) => { t.addressU = t.addressV = pc.ADDRESS_REPEAT; t.anisotropy = 8; return t; }); tc.set(n, p); } return p; }
 const mc = new Map<string, Promise<pc.StandardMaterial>>();
 export async function pbr(name: string, c: string, n: string, o: string, f?: (m: pc.StandardMaterial) => void): Promise<pc.StandardMaterial> {
   let p = mc.get(name); if (p) return p;

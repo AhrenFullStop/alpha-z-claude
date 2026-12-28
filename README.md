@@ -16,6 +16,8 @@ You are Jonah Reyes. The infection killed you, and then it didn't. You wake in a
 
 **An ending you choose.** There is a cure, and there are two doses.
 
+Every place has things to use against it: fuel that blows up, a generator that feeds the lights, a parked car with an alarm, holes in the fence and culverts under it. Send one of the pack, or do it yourself.
+
 Along the way you find outfits, headgear, melee weapons and guns, and you can change Jonah's eyes, skin, clothes and face paint from the pause menu. Bullets are rare, and every shot brings the guards.
 
 ## Controls
@@ -26,17 +28,19 @@ Along the way you find outfits, headgear, melee weapons and guns, and you can ch
 | Look | Right thumb. The buttons sit in an arc around it | Mouse |
 | Act | The big button | E |
 | Fight | Hold the big button and keep swinging. The third blow sends them flying | Hold left click |
-| Crouch | Runner button | C |
-| Stay crouched, whatever you do | Hold the runner button | Hold C |
+| Crouch, and stand up again | Runner button. Push the stick all the way to hurry while crouched | C, with Shift to hurry |
+| Lie flat | Hold the runner button | Hold C |
+| Next line of talk | Tap the words | Enter |
 | Hide a body | Grab a guard from inside a locker | The same |
 | Play dead beside a body | Play dead | X |
-| Look closer and mark guards | Tap the lens button | Hold right click, or V |
+| Look closer, mark guards, and see what the pack could break | Tap the lens button | Hold right click, or V |
 | Raise the gun | Tap the gun button | Hold right click |
 | Fire | The big button, or tap the open screen | Left click |
 | Send a hero where you planned | Tap A or B | Tap 1 or 2 |
 | Give a hero a new order | Hold A or B, look at something, let go | Hold 1 or 2, look at something, let go |
 | The Call, once you have it | Hold the violet button | Hold 3 or T |
-| Map, attack plan, pack, gear, options | Tap the small map, or pause | M or Esc |
+| See how one of the pack is, teach them, swap who walks with you | Walk up to them | Walk up to them, E |
+| Map, attack plan, gear, options | Tap the small map, or pause | M or Esc |
 
 Jonah sees in the dark on his own. Every button on a phone can be moved and resized: Options, then Move the buttons. The sight, outlines, aim assist, the wave camera, a frame rate readout and separate volumes for music and effects are in Options too.
 

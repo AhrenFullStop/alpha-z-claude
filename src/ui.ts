@@ -1,4 +1,4 @@
-import { play, setVol } from './audio'; import { inp } from './input'; import { Q } from './core';
+import { play, setVol, speak, shush } from './audio'; import { inp } from './input'; import { Q } from './core';
 export const $ = (s: string) => document.querySelector(s) as HTMLElement;
 export const opts = { subs: true, lefty: false, sens: 1, easyLock: false, hackPause: false, gore: true, shake: true, flash: true, vol: .9, mus: .6, sfx: 1, zoom: 1, ink: true, crane: true, sight: 'auto' as 'auto' | 'off', assist: true, fps: false, quality: 'auto' as 'auto' | 'low' | 'high', diff: 'normal' as 'easy' | 'normal' | 'hard' };
 /** notice: how fast guards spot you. range: how far they see. aim: chance to hit. hits: what you can take. react: pause before the first shot */
@@ -6,8 +6,11 @@ export const DIFF = { easy: { notice: .4, range: .7, aim: .4, hits: 7, react: 2.
 export function loadOpts() { try { Object.assign(opts, JSON.parse(localStorage.getItem('az-opts') || '{}')); } catch { } applyOpts(); }
 export function applyOpts() { inp.lefty = opts.lefty; inp.sens = opts.sens; document.body.classList.toggle('lefty', opts.lefty); if (!opts.fps) $('#fps').textContent = ''; setVol(opts.vol, opts.mus, opts.sfx); try { localStorage.setItem('az-opts', JSON.stringify(opts)); } catch { } }
 type Line = { who: string; t: string; d: number; at?: number }; let clock = 0; const q: Line[] = []; let cur: Line | null = null, tm = 0;
-export const say = (who: string, t: string, d = Math.max(2.2, t.length * .058)) => { q.push({ who, t, d, at: clock }); }; export const hush = () => { q.length = 0; cur = null; $('#sub').classList.remove('show'); }; export const talking = () => !!cur || q.length > 0;
-export function uiTick(dt: number) { clock += dt; while (q.length > 1 && clock - q[0].at! > 9) q.shift(); if (cur) { tm -= dt; if (tm <= 0) { cur = null; $('#sub').classList.remove('show'); } } if (!cur && q.length) { cur = q.shift()!; tm = cur.d; $('#sub').innerHTML = (cur.who ? `<b>${cur.who}</b> ` : '') + cur.t; $('#sub').className = 'show' + (cur.who ? '' : ' think') + (opts.subs || !cur.who ? '' : ' off'); } }
+/** voices come over the radio just now */ export const air = { on: false }; let since = 0;
+export const say = (who: string, t: string, d = Math.max(2.2, t.length * .058)) => { q.push({ who, t, d, at: clock }); }; const off = () => { cur = null; shush(); $('#sub').classList.remove('show'); }; export const hush = () => { q.length = 0; off(); }; export const talking = () => !!cur || q.length > 0;
+/** on to the next line, now */ export function nextLine() { if (!cur || since < .15) return false; off(); play('tick'); return true; }
+export function uiTick(dt: number) { clock += dt; since += dt; while (q.length > 1 && clock - q[0].at! > 9) q.shift(); if (cur) { tm -= dt; if (tm <= 0) off(); } if (!cur && q.length) { cur = q.shift()!; tm = cur.d; since = 0; $('#sub').innerHTML = (cur.who ? `<b>${cur.who}</b> ` : '') + cur.t + '<i></i>'; $('#sub').className = 'show' + (cur.who ? '' : ' think') + (opts.subs || !cur.who ? '' : ' off'); if (cur.who) speak(cur.who, cur.t, cur.d, air.on); } }
+export function initTalk() { inp.onTap = (x, y) => { if (!cur) return false; if (document.body.dataset.hud !== 'film') { const r = $('#sub').getBoundingClientRect(); if (x < r.left - 14 || x > r.right + 14 || y < r.top - 16 || y > r.bottom + 16) return false; } return nextLine(); }; addEventListener('keydown', e => { if (e.code === 'Enter' && !document.querySelector('.sheet.show')) nextLine(); }); }
 export const fade = (on: boolean, ms = 900) => new Promise<void>(r => { const f = $('#fade'); f.style.transitionDuration = ms + 'ms'; f.classList.toggle('show', on); setTimeout(r, ms); });
 export const wait = (s: number) => new Promise<void>(r => setTimeout(r, s * 1000));
 /** full-screen page of story text; resolves on tap */
