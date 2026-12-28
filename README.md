@@ -4,23 +4,23 @@ They threw you out with the dead. Take the base back with them.
 
 **[Play it in your browser](https://ahrenfullstop.github.io/alpha-z-claude/)**. It is free, with no account and nothing to buy. For adults: blood, violence and dark themes.
 
-![Jonah and two of the pack in front of the roadblock](docs/road.jpg)
+![You and two followers in front of the roadblock](docs/road.jpg)
 
-You are Jonah Reyes. The infection killed you, and then it didn't. You wake in a disposal pit inside a military base, and the infected treat you as one of their own. Your wife Mara was here too.
+The infection killed you, and then it didn't. You wake up being carried to a pit by two people who used to work for you, and the dead treat you as one of their own. Your wife Mara is a doctor, and hers is the signature on the form that put you there. Find out why.
 
-**The escape.** Get out. Sneak past the guards, pick a lock with a piece of bone, read the records, and decide what happens to the twelve people in the cell block. Whoever you free will help you later. One of the dead is locked up in there too, and he can be the first of your pack.
+**Eight chapters, one valley.** Eight stretches of road joined by tunnels: a military base, farms, a town where you have to pass for the living, a quarry, an empty hospital, a train yard at night, a village coming up out of a reservoir, and Harrow Command. Stealth comes first, and something odd usually comes second. There is a cow.
 
 **Light.** Guards see you from much further in the light than in shadow, crouched or not. The ring round the crouch button turns yellow when you are lit.
 
-**The road.** From the pit to Harrow Command it is one long road, with six outposts on it, side trails worth taking, and tunnels in between. Walk it. Sneak round a place, mark its guards, and plan the attack from the high ground.
+**Followers.** Seven of the dead can end up walking with you, one of them a dog called Toast. One comes with you at first, and two once you have learned how. Each has a job only they can do: Brute breaks gates, Crawler fits through vents, Biter goes over the wire. Raids feed them and teach them their tricks, and every level you choose what they get better at. One who falls stays down until you take a place or a new day comes.
 
-**The pack.** Some of the dead keep a name. Find them one at a time, some locked up, some hiding, some screaming, and win each one over. Two walk with you at a time, A and B. Pick them before an attack, because you can't swap once it starts. Each has something only they can do: Boone breaks gates, Pell fits through vents, Walker goes over the wire. Raids feed them and teach them. Leave them behind too long and they starve.
+**You.** Skill points come from chapters, side stories and free outposts, and go into stealth, weapons or power over the dead.
 
-**An ending you choose.** There is a cure, and there are two doses.
+**An ending you choose.** There is one dose. What you do with it decides what the valley is like afterwards, and you can keep playing either way.
 
-Every place has things to use against it: fuel that blows up, a generator that feeds the lights, a parked car with an alarm, holes in the fence and culverts under it. Send one of the pack, or do it yourself.
+Every place has things to use against it: fuel that blows up, a generator that feeds the lights, a parked car with an alarm, holes in the fence and culverts under it. Send a follower, or do it yourself.
 
-Along the way you find outfits, headgear, melee weapons and guns, and you can change Jonah's eyes, skin, clothes and face paint from the pause menu. Bullets are rare, and every shot brings the guards.
+Along the way you find outfits, headgear, melee weapons and guns, and you can change your eyes, skin, clothes and face paint from the pause menu. Bullets are rare, and every shot brings the guards.
 
 ## Controls
 
@@ -35,16 +35,15 @@ Along the way you find outfits, headgear, melee weapons and guns, and you can ch
 | Next line of talk | Tap the words | Enter |
 | Hide a body | Grab a guard from inside a locker | The same |
 | Play dead beside a body | Play dead | X |
-| Look closer, mark guards, and see what the pack could break | Tap the lens button | Hold right click, or V |
+| Look closer, mark guards, and see what your followers could break | Tap the lens button | Hold right click, or V |
 | Raise the gun | Tap the gun button | Hold right click |
 | Fire | The big button, or tap the open screen | Left click |
-| Send a hero where you planned | Tap A or B | Tap 1 or 2 |
-| Give a hero a new order | Hold A or B, look at something, let go | Hold 1 or 2, look at something, let go |
-| The Call, once you have it | Hold the violet button | Hold 3 or T |
-| See how one of the pack is, teach them, swap who walks with you | Walk up to them | Walk up to them, E |
-| Map, attack plan, gear, options | Tap the small map, or pause | M or Esc |
+| Send a follower where you planned | Tap A or B | Tap 1 or 2 |
+| Give a follower a new order | Hold A or B, look at something, let go | Hold 1 or 2, look at something, let go |
+| See how a follower is, teach them, swap who walks with you | Walk up to them | Walk up to them, E |
+| Map, attack plan, skills, gear, wait for morning, options | Tap the small map, or pause | M or Esc |
 
-Jonah sees in the dark on his own. Every button on a phone can be moved and resized: Options, then Move the buttons. The sight, outlines, aim assist, the wave camera, a frame rate readout and separate volumes for music and effects are in Options too.
+You see in the dark without any help. Every button on a phone can be moved and resized: Options, then Move the buttons. The sight, outlines, aim assist, the wave camera, a frame rate readout and separate volumes for music and effects are in Options too.
 
 Gamepads work too. On a phone, add the page to your home screen to play full screen. After the first load it also works offline.
 
@@ -58,9 +57,9 @@ npm run dev
 npm run build
 ```
 
-- `src/` is the game. `sites.ts` lays out the three bases and `region.ts` the road around them with the kit in `level.ts`, `nav.ts` finds ways through it, `roam.ts` runs the road, the raids and the pack, `world.ts` holds guards, the horde and the alarm, `game.ts` the player and camera, `story.ts` the missions and scenes, `gear.ts` and `ward.ts` the equipment, `pack.ts` the heroes, `plan.ts` the attack plan, `map.ts` the maps, `stage.ts` the introductions, `doll.ts` the falling bodies, `layout.ts` the movable buttons, `look.ts` the outlines, eyes and sight.
+- `src/` is the game. `sites.ts` lays out the bases, `region.ts` and `areas.ts` the eight areas with the kit in `level.ts`, `nav.ts` finds ways through it, `roam.ts` runs the road, the raids and the pack, `world.ts` holds guards, the horde and the alarm, `game.ts` the player and camera, `story.ts` the opening and the scene tools, `chapters.ts` what happens in each chapter, `vents.ts` the vents, `folk.ts` people and animals, `me.ts` your skills, `gear.ts` and `ward.ts` the equipment, `pack.ts` the followers, `plan.ts` the attack plan, `map.ts` the maps, `stage.ts` the introductions, `doll.ts` the falling bodies, `layout.ts` the movable buttons, `look.ts` the outlines, eyes and sight.
 - `tools/pipeline/` holds the scripts that prepared the art. They expect the source files listed in the credits.
-- Baked light lives in `public/a/bake`. To redo it after moving lamps or walls, run the dev server, open `/?bake&test` and call `bake(0)`, `bake(1)` and `bake(2)` in the console, one after the other.
+- Baked light lives in `public/a/bake`. To redo it after moving lamps or walls, run the dev server, open `/?bake&test` and call `bake(0)`, `bake(4)` and `bake(7)` in the console, one after the other.
 - The maps in `public/a/map` are renders of each stretch of road from above. Redo them after moving a building.
 - Add `?gl=1` to the address to force WebGL2 instead of WebGPU.
 
