@@ -30,7 +30,8 @@ Along the way you find outfits, headgear, melee weapons and guns, and you can ch
 | Raise the gun | Tap the gun button | Hold right click |
 | Fire | The big button, or tap the open screen | Left click |
 | Reload | Arrow button | R |
-| Release a wave | Hold 1 or 2 on screen | Hold 1 or 2 |
+| Send a hero in | Hold A or B | Hold 1 or 2 |
+| Give a hero a new order | Hold A or B, look at something, let go | Hold 1 or 2, look at something, let go |
 | The Call, once you have it | Hold the violet button | Hold 3 or T |
 | Pause, change gear | Top right | Esc |
 
