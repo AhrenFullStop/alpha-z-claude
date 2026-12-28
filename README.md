@@ -10,7 +10,7 @@ You are Jonah Reyes. The infection killed you, and then it didn't. You wake in a
 
 **The escape.** Get out. Sneak past the guards, pick a lock with a piece of bone, read the records, and decide what happens to the twelve people in the cell block. Whoever you free will help you later. Whoever you don't will follow you.
 
-**Three raids.** The base that threw you out, the clinic where Mara is held, and Harrow Command. Scout from the ridge, choose who goes in the first wave, who goes in the second and which way each goes in. Then sneak inside yourself and pick the moment to let them go.
+**Three raids.** The base that threw you out, the clinic where Mara is held, and Harrow Command. Scout from the ridge, choose who goes in the first wave, who goes in the second and which way each goes in. Then sneak inside yourself and pick the moment to let them go. Guards hold their posts until a wave is loud enough to pull them away, and the plan shows who will run and what that leaves open. A loud first wave at one entrance and a quiet second one behind their backs beats one big rush.
 
 **An ending you choose.** There is a cure, and there are two doses.
 
