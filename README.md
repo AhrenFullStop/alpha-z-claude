@@ -18,7 +18,7 @@ The infection killed you, and then it didn't. You wake up being carried to a pit
 
 **An ending you choose.** There is one dose. What you do with it decides what the valley is like afterwards, and you can keep playing either way.
 
-Every place has things to use against it: fuel that blows up, a generator that feeds the lights, a parked car with an alarm, holes in the fence and culverts under it. Send a follower, or do it yourself.
+Every place has things to use against it: fuel that blows up, a generator that feeds the lights, a parked car with an alarm, holes in the fence and culverts under it. Send a follower, or do it yourself: every gate has a switch box on the inside, alarms and lights can be cut by hand, and small signs show what is in reach.
 
 Along the way you find outfits, headgear, melee weapons and guns, and you can change your eyes, skin, clothes and face paint from the pause menu. Bullets are rare, and every shot brings the guards.
 
@@ -31,6 +31,7 @@ Along the way you find outfits, headgear, melee weapons and guns, and you can ch
 | Act | The big button | E |
 | Fight | Hold the big button and keep swinging. The third blow sends them flying | Hold left click |
 | Crouch, and stand up again | Runner button. Push the stick all the way to hurry while crouched | C, with Shift to hurry |
+| Jump, or climb through a low window or over a wall | The jump button. It lights up when there is something to climb. Crouched, it is quiet | Space |
 | Lie flat | Hold the runner button | Hold C |
 | Next line of talk | Tap the words | Enter |
 | Hide a body | Grab a guard from inside a locker | The same |
