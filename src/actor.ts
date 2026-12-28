@@ -35,7 +35,7 @@ export class Actor { e: pc.Entity; body!: pc.Entity; x = 0; z = 0; yaw = 0; face
   /** counts one-shot moves, so another machine knows when to play the same one */ seq = 0;
   restart(n: string, fade = .08, speed = 1) { this.seq++; this.cur = ''; const a = this.body.anim!; a.speed = speed; /* the engine loses its place now and then when one blend cuts off another: then start the clip clean */ try { if (this.tidy()) a.baseLayer!.play(n); else a.baseLayer!.transition(n, fade, 0); } catch { a.baseLayer!.play(n); } this.cur = n; }
   /** pick clip speed so feet stay planted */
-  loco(n: string, v: number) { this.play(n, .25, NAT[n] ? Math.max(.4, Math.min(2.1, v / (NAT[n] * this.scale))) : 1); }
+  loco(n: string, v: number) { this.play(n, .25, NAT[n] ? Math.max(.4, Math.min(2.35, v / (NAT[n] * this.scale))) : 1); }
   arm(n = 'bolt_action_rifle_7_62') { this.gun?.destroy(); this.gun = prop(n, 0, 0, 0, { dyn: true, col: false }); this.pistol = n === 'service_pistol'; }
   /** hang something on a bone, so it moves with the body */
   hang(b: string, e: pc.Entity, p: number[], r: number[], s = 1) { (this.bone[b] as any).addChild(e); const k = s / (this.bone[b].getWorldTransform().getScale().x / this.scale || 1); e.setLocalPosition(p[0] * k, p[1] * k, p[2] * k); e.setLocalEulerAngles(r[0], r[1], r[2]); e.setLocalScale(k, k, k); }

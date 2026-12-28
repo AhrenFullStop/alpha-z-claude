@@ -10,6 +10,8 @@ You are Jonah Reyes. The infection killed you, and then it didn't. You wake in a
 
 **The escape.** Get out. Sneak past the guards, pick a lock with a piece of bone, read the records, and decide what happens to the twelve people in the cell block. Whoever you free will help you later. One of the dead is locked up in there too, and he can be the first of your pack.
 
+**Light.** Guards see you from much further in the light than in shadow, crouched or not. The ring round the crouch button turns yellow when you are lit.
+
 **The road.** From the pit to Harrow Command it is one long road, with six outposts on it, side trails worth taking, and tunnels in between. Walk it. Sneak round a place, mark its guards, and plan the attack from the high ground.
 
 **The pack.** Some of the dead keep a name. Find them one at a time, some locked up, some hiding, some screaming, and win each one over. Two walk with you at a time, A and B. Pick them before an attack, because you can't swap once it starts. Each has something only they can do: Boone breaks gates, Pell fits through vents, Walker goes over the wire. Raids feed them and teach them. Leave them behind too long and they starve.
