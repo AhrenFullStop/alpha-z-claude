@@ -112,3 +112,4 @@ body:has(#toast.show) #hint{top:calc(150px + var(--st))}
 @media(max-height:430px){#meet p{font-size:16px;margin-bottom:3px}#meet .mt>b{font-size:17px;margin:2px 0 4px}#meet small{font-size:17px}.sb{font-size:14px;gap:1px 10px}#meet h1{font-size:23vh}}
 @media(max-height:390px){#meet .mt>p:nth-of-type(1){display:none}#meet h1{font-size:21vh}#meet .go{min-height:44px;padding:8px 24px;margin-top:3px}#meet .gd2{margin-top:4px}}
 body[data-hud=meet] :is(#sub,#hint,#toast){visibility:hidden}
+body:has(#pause.show) #sub{visibility:hidden}

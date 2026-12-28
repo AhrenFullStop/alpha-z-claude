@@ -8,15 +8,15 @@ They threw you out with the dead. Take the base back with them.
 
 You are Jonah Reyes. The infection killed you, and then it didn't. You wake in a disposal pit inside a military base, and the infected treat you as one of their own. Your wife Mara was here too.
 
-**The escape.** Get out. Sneak past the guards, pick a lock with a piece of bone, read the records, and decide what happens to the twelve people in the cell block. Whoever you free will help you later. Whoever you don't will follow you.
+**The escape.** Get out. Sneak past the guards, pick a lock with a piece of bone, read the records, and decide what happens to the twelve people in the cell block. Whoever you free will help you later. One of the dead is locked up in there too, and he can be the first of your pack.
 
 **The road.** From the pit to Harrow Command it is one long road, with six outposts on it, side trails worth taking, and tunnels in between. Walk it. Sneak round a place, mark its guards, and plan the attack from the high ground.
 
-**The pack.** Some of the dead keep a name. Find them along the way, some locked up, some hiding, some screaming, and win each one over. Two walk with you at a time, A and B. Pick them before an attack, because you can't swap once it starts. Each has something only they can do: Boone breaks gates, Pell fits through vents, Walker goes over the wire. Raids feed them and teach them. Leave them at the fire too long and they starve.
+**The pack.** Some of the dead keep a name. Find them one at a time, some locked up, some hiding, some screaming, and win each one over. Two walk with you at a time, A and B. Pick them before an attack, because you can't swap once it starts. Each has something only they can do: Boone breaks gates, Pell fits through vents, Walker goes over the wire. Raids feed them and teach them. Leave them behind too long and they starve.
 
 **An ending you choose.** There is a cure, and there are two doses.
 
-Along the way you find outfits, headgear, melee weapons and guns, and you can change Jonah's eyes, skin, clothes and face paint from the pause menu or at the chest by the camp fire. Bullets are rare, and every shot brings the guards.
+Along the way you find outfits, headgear, melee weapons and guns, and you can change Jonah's eyes, skin, clothes and face paint from the pause menu. Bullets are rare, and every shot brings the guards.
 
 ## Controls
 
@@ -24,8 +24,11 @@ Along the way you find outfits, headgear, melee weapons and guns, and you can ch
 |---|---|---|
 | Move | Left thumb, push far to run | WASD, Shift to run |
 | Look | Right thumb. The buttons sit in an arc around it | Mouse |
-| Act, strike | The big button | E, or left click to strike |
+| Act | The big button | E |
+| Fight | Hold the big button and keep swinging. The third blow sends them flying | Hold left click |
 | Crouch | Runner button | C |
+| Stay crouched, whatever you do | Hold the runner button | Hold C |
+| Hide a body | Grab a guard from inside a locker | The same |
 | Play dead beside a body | Play dead | X |
 | Look closer and mark guards | Tap the lens button | Hold right click, or V |
 | Raise the gun | Tap the gun button | Hold right click |
@@ -33,9 +36,9 @@ Along the way you find outfits, headgear, melee weapons and guns, and you can ch
 | Send a hero where you planned | Tap A or B | Tap 1 or 2 |
 | Give a hero a new order | Hold A or B, look at something, let go | Hold 1 or 2, look at something, let go |
 | The Call, once you have it | Hold the violet button | Hold 3 or T |
-| Map, pack, gear, options | Tap the small map, or pause | M or Esc |
+| Map, attack plan, pack, gear, options | Tap the small map, or pause | M or Esc |
 
-Jonah sees in the dark on his own. The sight, outlines, aim assist, the wave camera and separate volumes for music and effects are all in Options.
+Jonah sees in the dark on his own. Every button on a phone can be moved and resized: Options, then Move the buttons. The sight, outlines, aim assist, the wave camera, a frame rate readout and separate volumes for music and effects are in Options too.
 
 Gamepads work too. On a phone, add the page to your home screen to play full screen. After the first load it also works offline.
 
@@ -49,9 +52,10 @@ npm run dev
 npm run build
 ```
 
-- `src/` is the game. `sites.ts` lays out the three bases and `region.ts` the road around them with the kit in `level.ts`, `nav.ts` finds ways through it, `roam.ts` runs the road, the raids and the pack, `world.ts` holds guards, the horde and the alarm, `game.ts` the player and camera, `story.ts` the missions and scenes, `gear.ts` and `ward.ts` the equipment, `pack.ts` the heroes, `plan.ts` the attack plan, `map.ts` the maps, `look.ts` the outlines, eyes and sight.
+- `src/` is the game. `sites.ts` lays out the three bases and `region.ts` the road around them with the kit in `level.ts`, `nav.ts` finds ways through it, `roam.ts` runs the road, the raids and the pack, `world.ts` holds guards, the horde and the alarm, `game.ts` the player and camera, `story.ts` the missions and scenes, `gear.ts` and `ward.ts` the equipment, `pack.ts` the heroes, `plan.ts` the attack plan, `map.ts` the maps, `stage.ts` the introductions, `doll.ts` the falling bodies, `layout.ts` the movable buttons, `look.ts` the outlines, eyes and sight.
 - `tools/pipeline/` holds the scripts that prepared the art. They expect the source files listed in the credits.
 - Baked light lives in `public/a/bake`. To redo it after moving lamps or walls, run the dev server, open `/?bake&test` and call `bake(0)`, `bake(1)` and `bake(2)` in the console, one after the other.
+- The maps in `public/a/map` are renders of each stretch of road from above. Redo them after moving a building.
 - Add `?gl=1` to the address to force WebGL2 instead of WebGPU.
 
 ## Licence
