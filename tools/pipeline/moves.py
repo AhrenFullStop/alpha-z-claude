@@ -111,16 +111,32 @@ UP = dict(hy=0, lf=(.11, 0, .06), rf=(-.12, 0, -.08), rk=0, lh=(.26, 1.02, .14),
 def up(t, **k): return key(t, **{**UP, **k})
 clips['jump'] = play(.66, [up(0, py=-.2, sp=24, lh=(.3, .98, -.16), rh=(-.3, .98, -.2)), up(.16, py=.02, sp=4, lh=(.3, 1.3, .34), rh=(-.34, 1.16, .2), lf=(.11, .02, .02), rf=(-.12, .06, -.2), rk=36, ez=.6), up(.46, py=-.02, sp=16, lh=(.36, 1.28, .3), rh=(-.4, 1.24, .18), lf=(.12, .3, .28), rf=(-.12, .24, -.1), rk=30, lk=10), up(.78, py=-.06, sp=14, lh=(.38, 1.2, .24), rh=(-.4, 1.16, .16), lf=(.12, .04, .2), rf=(-.12, .02, .0), lk=-8), up(.9, py=-.26, sp=30, lh=(.34, 1.0, .26), rh=(-.36, .98, .2), ez=.6), up(1, py=-.1, sp=14)])
 clips['vault'] = play(.8, [up(0, py=-.12, sp=20), up(.18, py=-.16, sp=34, pz=.08, lh=(.24, .98, .52), rh=(-.2, 1.0, .5), rf=(-.12, .02, -.22), rk=40, ez=.7), up(.36, py=-.24, sp=48, hy=22, sr=-8, lh=(.3, .42, .3), le=(1, .8, .2), rh=(-.3, .9, .4), lf=(.06, .34, -.1), rf=(-.2, .42, .02), lk=40, rk=36), up(.54, py=-.34, sp=44, hy=30, sr=-10, lh=(.34, .36, -.02), le=(1, .9, -.2), rh=(-.34, .96, .34), lf=(.02, .4, .26), rf=(-.24, .44, .36), lk=20, rk=10), up(.7, py=-.26, sp=30, hy=16, lh=(.36, .7, -.16), rh=(-.36, 1.02, .28), lf=(.08, .16, .36), rf=(-.18, .22, .3), lk=-10, rk=-6), up(.86, py=-.34, sp=36, lh=(.32, .84, .2), rh=(-.32, .84, .2), lf=(.12, 0, .22), rf=(-.13, 0, -.1), rk=20, ez=.6), up(1, py=-.2, sp=24)])
-# flat out: knees high, heels to the backside, arms driving, both feet off the ground between steps
-def ring(K, t):
-    """a smooth closed path through the keys (time, values...)"""
-    t %= 1; n = len(K); j = max(i for i in range(-1, n) if (K[i][0] if i >= 0 else K[-1][0] - 1) <= t); at = lambda i: (K[i % n][0] + i // n, np.array(K[i % n][1:], float)); (t0, p0), (t1, p1), (t2, p2), (t3, p3) = at(j - 1), at(j), at(j + 1), at(j + 2); u = (t - t1) / (t2 - t1); h = t2 - t1; m1 = (p2 - p0) / (t2 - t0) * h; m2 = (p3 - p1) / (t3 - t1) * h
-    return (2*u**3 - 3*u*u + 1) * p1 + (u**3 - 2*u*u + u) * m1 + (3*u*u - 2*u**3) * p2 + (u**3 - u*u) * m2
-LEG = [(0, .3, 0, -4), (.12, -.12, 0, 6), (.25, -.6, .09, 52), (.38, -.62, .46, 84), (.52, -.26, .66, 74), (.67, .24, .54, 26), (.81, .5, .32, -4), (.92, .46, .09, -8)]
-def sprint(f):
-    c = math.cos(6.2832 * (f - .85)); L = ring(LEG, f); R = ring(LEG, f + .5); hand = lambda s, sg: (sg * (.3 - .22 * s), 1.02 + .42 * s * s - .02 * (1 - s), -.32 + .78 * s); r = .5 + .5 * c; l = 1 - r
-    return pose({**G, 'px': 0, 'py': -.05 - .035 * math.cos(12.566 * (f - .1)), 'pz': 0, 'hy': -9 * c, 'sy': 27 * c, 'sr': 0, 'sp': 21, 'hd': 2, 'lh': hand(l, 1), 'rh': hand(r, -1), 'le': (.5, .45, -.9), 're': (-.5, .45, -.9), 'lf': (.09, max(0, L[1]), L[0]), 'rf': (-.09, max(0, R[1]), R[0]), 'lk': L[2], 'rk': R[2]})
-clips['sprint'] = (.5, [sprint(i / 20) for i in range(21)])
+# flat out: a man really running as fast as he can, from the Rocketbox library (m_run_fast), which has these same bones. bones, their turns in the world and the hips, frame by frame
+def curl(o, d, sides='LR'):
+    for sd in sides:
+        for f_ in '1234':
+            for j, k in (('', 1), ('1', 1.25), ('2', .8)):
+                i = ix.get(f'Bip01 {sd} Finger{f_}{j}')
+                if i is not None: o.r[i] = mul(RR[i], ax(Z, d * k))
+def real(f, stride=1., lean=0., lift=0.):
+    d = np.load(f'tools/pipeline/{f}.npz'); B = [str(x) for x in d['bones']]; R = d['R'].astype(float); Q = d['P'].astype(float); m = len(R); go = Q[-1, 2] - Q[0, 2]; out = []
+    for f_ in range(m):
+        o = Pose(); w = {B[k]: R[f_, k] for k in range(len(B))}; W = {}
+        for i in order:
+            up = W[par[i]] if i in par else np.array([0, 0, 0, 1.]); q = w.get(name[i]); W[i] = q if q is not None else mul(up, RR[i])
+            if q is not None: o.r[i] = mul(inv(up), q)
+        o.p = v3(Q[f_, 0], Q[f_, 1], Q[f_, 2] - go * f_ / (m - 1)); out.append(o)
+    c = np.mean([o.p for o in out], 0); W = out[0].fk()
+    for o in out:
+        o.p = o.p - v3(c[0], -lift, c[2]); W = o.fk()
+        for q in ('Spine', 'Spine1', 'Spine2'): o.turn(b(q), ax(X, lean / 3))
+        o.turn(b('Neck'), ax(X, -lean * .4)); o.turn(b('Head'), ax(X, -lean * .5)); curl(o, 62)
+        for sd in 'LR': i = b(f'{sd} Hand'); q = o.r[i] if o.r[i] @ RR[i] > 0 else -o.r[i]; q = q * .3 + RR[i] * .7; o.r[i] = q / np.linalg.norm(q)
+        W = o.fk(); hip = W[b('Pelvis')][1]
+        if stride != 1:
+            for sd in 'LR': n = [b(f'{sd} {k}') for k in ('Thigh', 'Calf', 'Foot')]; t = W[n[2]][1].copy(); t[2] = hip[2] + (t[2] - hip[2]) * stride; kn = W[n[1]][1]; o.ik(*n, t, kn + (kn - (W[n[0]][1] + W[n[2]][1]) / 2) * 3); setw(o, n[2], W[n[2]][0])
+    return ((m - 1) / 30, out)
+clips['sprint'] = real('m_run_fast_01', 1.1, 9, .025)
 buf = b''; acc = []; bv = []; an = []
 def put(a, ty, mm=False):
     global buf; a = np.asarray(a, '<f4'); bv.append({'buffer': 0, 'byteOffset': len(buf), 'byteLength': a.nbytes}); buf += a.tobytes(); d = {'bufferView': len(bv) - 1, 'componentType': 5126, 'count': len(a), 'type': ty}
