@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc -p .",
-    "build": "tsc -p . && vite build && node tools/sw-build.mjs",
+    "build": "vite build && tsc -p . && node tools/sw-build.mjs",
     "preview": "vite preview"
   },
   "author": "AhrenFullStop",
@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@purrnet/cheetah": "0.57.0",
     "playcanvas": "^2.25.0",
     "trystero": "0.27.0"
   },
@@ -20,10 +21,12 @@
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
+    "@purrnet/vite": "0.57.0",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
     "vite": "^6.4.6"
   },
   "private": true,
+  "engines": { "node": ">=24.22.1" },
   "type": "module"
 }

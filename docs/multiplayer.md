@@ -1,0 +1,40 @@
+# Multiplayer
+
+The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/mp/`). It borrows the story's people, guns, sounds and look, and never changes them.
+
+## How it works
+
+- **The match** is `src/mp/rules.ts`, written for Cheetah. It runs the same on every phone, thirty times a second. Nobody hosts: the free rooms at purrnet.dev decide what happened. Shots are judged on the shooter's own screen, then checked against where the other person was in the last half second and against the walls.
+- **The page** is `src/mp/main.ts` (you, the camera, the lobby), `people.ts` (bodies for everybody in the match) and `yard.ts` (a surface for every wall the match has put up).
+- **Voice** is `src/mp/voice.ts`. It goes from phone to phone with Trystero and has nothing to do with the match. If two phones cannot reach each other, a friend who reaches both passes the sound on.
+- A link is `mp.html?room=CODE`. Up to four friends in one room. The room is kept for two minutes when connections drop, and your score waits for you.
+
+## Building
+
+- Needs Node 24. `npm run build` compiles the match first and then checks the types, because the types of the match come out of that compile (`src/mp/game/`, not kept in git).
+- The project's public key is in `.env.production` and is meant to be seen.
+- The publisher token registers each release with the free rooms. It is the repository secret `PURR_CONSENSUS_PUBLISHER_TOKEN` and belongs nowhere else. Without it the game still builds, but rooms do not open.
+- Trying a room on one machine: `npx purr-relay`, then `mp.html?relay=ws://127.0.0.1:5280` on the dev server.
+
+## Steps
+
+1. **A room you can talk in.** Lock-up Nine, links, voice, leaving and coming back, fifty dummies to test phones. *Done.*
+2. **One in the Chamber and Team Deathmatch.** Lock-up Nine and The Derrick, floors above floors, the first bots, takedowns, scores, how you died, rematch, first person as a switch, team colours.
+3. **Killstreaks, the rules panel, Capture the Flag.** Carrow Close, Strand's House, more guns, kits.
+4. **Last One Standing, Attack and Defend.**
+5. **Prop Hunt, Patient Zero.**
+6. **Hold the Night** in The Regal.
+7. **Battle Royale** in The Valley, and Hand-me-down.
+
+## Decided
+
+- Last One Standing is simply last one standing: any number of teams, big teams with bots. When time is up, most lives left wins. 15 minutes, 112 % health, 150 % speed, to start with.
+- Bots are only there if somebody adds them before the match.
+- Killstreaks: Crows 3, Ammo 4 (Toast brings it), Lights out 6, Burn line 8, The horde 10. The Call button sets them off. A and B are for companions.
+- One in the Chamber: a blade kills in one hit. A quiet takedown from behind saves your bullet. Killing with a blade takes the other's bullet, if they had one unused, so you can hold more than one.
+- Capture the Flag: no companions. Toast runs with the flag when it is dropped.
+- Battle Royale: at most 50 people in all. Solo, pairs or quads. You point at the map to choose where you arrive, and see where friends point.
+- Hold the Night: there is always enough ammo.
+- You play as your own story character, in team colours, with your own companions evened out to one level. They keep their names.
+- Voice starts without a helper server. A free one is added only if it proves necessary.
+- Feed Grandad, Geese, Stampede and the Grandad streak are cut.

@@ -11,9 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 24, cache: npm }
       - run: npm ci
+      # The token lets this build into the free rooms at purrnet.dev. It lives in the repository's secrets and nowhere else.
       - run: npm run build
+        env: { PURR_CONSENSUS_PUBLISHER_TOKEN: "${{ secrets.PURR_CONSENSUS_PUBLISHER_TOKEN }}" }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
