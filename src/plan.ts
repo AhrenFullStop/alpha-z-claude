@@ -8,7 +8,8 @@ export const planning = () => on; export const heroOf = (id: string | null) => i
 const key = (g: Goal) => (spot?.id ?? '') + ':' + g.id; export const seen = (g: Goal) => !!g.known || pack.seen.includes(key(g)); export const allGoals = () => goals; export const place = () => spot;
 export function discover(g: Goal) { if (seen(g)) return false; pack.seen.push(key(g)); return true; }
 export function setPlaces(p: Post | null) { if (p === spot) return; spot = p; goals = p?.goals ?? []; for (const s of slots) Object.assign(s, { goal: null, goal2: null, way: null, sent: false }); }
-export const suits = (id: string | null, g: Goal) => !!id && (def(id).goals.includes(g.kind) || g.kind === 'way' || /* anybody with hands can wreck a machine; only the skulk does it quietly */ g.kind === 'gear' && !['hound', 'crawler'].includes(def(id).cls));
+/** who can do something about a man up a tower */ export const CLIMB = ['biter', 'brute', 'warden', 'bloater'];
+export const suits = (id: string | null, g: Goal) => !!id && (!g.foe?.o.tower || CLIMB.includes(def(id).cls)) && (def(id).goals.includes(g.kind) || g.kind === 'way' || /* anybody with hands can wreck a machine; only the skulk does it quietly */ g.kind === 'gear' && !['hound', 'crawler'].includes(def(id).cls));
 export function aim(i: number, g: Goal) { const s = slots[i]; if (!s.who) return; if (knows(heroOf(s.who)?.m, 'second') && s.goal && s.goal !== g && !s.goal2) s.goal2 = g; else { s.goal = g; s.goal2 = null; } s.sent = false; s.way = spot && [...spot.ways].sort((a, b) => dist(a.p, g.p) - dist(b.p, g.p))[0] || null; }
 // ---------------------------------------------------------------- what it will do
 const LOUD = { brute: 28, bloater: 34, hound: 6, warden: 20, biter: 10, crawler: 0, skulk: 0 }; const noiseOf = (id: string) => LOUD[def(id).cls]; const mine = (g: Guard) => g.post === spot?.id;
