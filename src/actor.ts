@@ -13,7 +13,7 @@ const looks = new Map<string, { c: any; m: pc.StandardMaterial }>(); export cons
 /** near characters draw the full mesh but cast shadows from the light one */
 const SHADOW_ONLY = 1 << 2, FORWARD_ONLY = 1; const ONCE = new Set(['die_back', 'die_front', 'z_die', 'z_die2', 'z_attack', 'takedown', 'hit', 'g_shoot', 'getup', 'swing', 'reload', 'command', 'call', 'h_jab', 'h_cross', 'h_hook', 'h_kick', 'h_smash', 'h_ram', 'w_in', 'w_out', 'w_over', 'g_butt', 'r_left', 'r_right', 'r_gut', 'r_back', 'jump', 'vault']);
 /** natural ground speed of each locomotion clip, m/s */
-export const NAT: Record<string, number> = { walk: 1.0, run: 2.8, sneak: .8, c_run: 2.8, b_walk: 1, b_run: 2.8, g_walk: 1.0, g_run: 2.8, z_walk1: .7, z_walk2: .8, z_walk3: 1.08, z_run: 2.9, crawl: .77, p_walk: 1, p_sidle: .9, p_sneak: .8, r_walk: 1, r_sidle: .9, r_sneak: .8, f_walk: 1, f_run: 2.6 };
+export const NAT: Record<string, number> = { walk: 1.0, run: 2.8, sprint: 8.2, sneak: .8, c_run: 2.8, b_walk: 1, b_run: 2.8, g_walk: 1.0, g_run: 2.8, z_walk1: .7, z_walk2: .8, z_walk3: 1.08, z_run: 2.9, crawl: .77, p_walk: 1, p_sidle: .9, p_sneak: .8, r_walk: 1, r_sidle: .9, r_sneak: .8, f_walk: 1, f_run: 2.6 };
 /** eye centres in model space, from the source meshes */
 /** where a hat sits on each head */ export const FIT: Record<string, number[]> = { m: [0, 1.587, .008], f: [0, 1.5135, -.059] };
 const EYE = { m: [[.034, 1.6875, .108], [-.034, 1.6875, .108]], f: [[.0315, 1.614, .041], [-.0315, 1.614, .041]] };
