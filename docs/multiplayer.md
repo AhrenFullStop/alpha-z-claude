@@ -20,6 +20,10 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 - **Teams** are Infected and Military. Bots dress for their side, people come as themselves.
 - **Guns, kits and killstreaks:** what they do is in `rules.ts` (`Gun`, `throwIt`), how they look, sound and read is in `arms.ts`, and flags, Toast, fire and crows are drawn in `extras.ts`.
 
+- **Outposts** are the story's own places. `tools/pipeline/posts.py` turns their measured boxes, doors, lockers and guard rounds into `posts.ts`; the page draws them with the story's own `buildSite`. If a site changes in the story, measure and run it again. Doors (`Gates`) open for whoever walks up, unless they are locked against him.
+- **Last One Standing:** everybody wakes outside the wire (`Game.spot`) with nothing in his hands (gun 6). What lies about is `Loot`: walk over it, or press the button that appears to change guns. Rounds are counted. Once three are left, or four minutes, the crows give everybody away (`Game.crows`), so that hiding never wins.
+- **Attack and Defend** (`Game.siege`): getting ready, the power, the control room, then the sides swap. 100 for the whole place, 50 for the power, and the time decides between equals. Attacking people have up to two companions (`Fighter.heel`), who come back 20 seconds after they fall; bots never have any. Defenders send the guards with the same two buttons, lock up to five doors and wire one each.
+
 ## Adding a map
 
 Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into `yard.ts`, a card into `PLACE` in `main.ts`, and a picture of 800 by 375 into `public/a/map/mp_<name>.webp`. Decks should end on whole metres from the middle, so that no point of the net lies exactly on an edge.
@@ -36,7 +40,7 @@ Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into 
 1. **A room you can talk in.** Lock-up Nine, links, voice, leaving and coming back, fifty dummies to test phones. *Done.*
 2. **One in the Chamber and Team Deathmatch.** Lock-up Nine and The Derrick, floors above floors, the first bots, blades and takedowns, scores, how you died, rematch, your own eyes as a switch, two sides in their colours, the list of open rooms, set-up in three pages with pictures of the maps. *Done.*
 3. **Killstreaks, the rules panel, Capture the Flag.** Carrow Close, Strand's House, five kits with four new guns, five killstreaks, Toast as the flag. *Done.*
-4. **Last One Standing, Attack and Defend.**
+4. **Last One Standing, Attack and Defend.** Site 1, Site 2 and Harrow Command with doors, guards, things to find and companions. *Done.*
 5. **Prop Hunt, Patient Zero.**
 6. **Hold the Night** in The Regal.
 7. **Battle Royale** in The Valley, and Hand-me-down.
@@ -44,7 +48,7 @@ Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into 
 ## Decided
 
 - Last One Standing is simply last one standing: any number of teams, big teams with bots. When time is up, most lives left wins. 15 minutes, 112 % health, 150 % speed, to start with.
-- Bots are only there if somebody adds them before the match.
+- Bots are only there if somebody adds them before the match. They never have companions.
 - Killstreaks: Crows 3, Ammo 4 (Toast brings it), Lights out 6, Burn line 8, The horde 10. The Call button sets them off. A and B are for companions.
 - One in the Chamber: a blade kills in one hit. A quiet takedown from behind saves your bullet. Killing with a blade takes the other's bullet, if they had one unused, so you can hold more than one.
 - Capture the Flag: no companions. Toast runs with the flag when it is dropped.
