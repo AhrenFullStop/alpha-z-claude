@@ -11,6 +11,9 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 - **Bots** know only what they could see or hear. They walk on a net of points a metre apart that is worked out from the boxes of a map, on every floor, with its stairs, jumps, drops, ladders and slides. A new map needs no work for them.
 - A link is `mp.html?room=CODE`. Up to four friends in one room. The room is kept for two minutes when connections drop, and your score waits for you.
 
+- **Aiming:** the gun comes up to the eye, and the camera goes to the eye with it (`sights.ts`: `held`, `steady`; `main.ts`: `eyeAt`, `lens`). The gun is laid along the way you look, so the dot is where the round goes. Every gun has a sight to begin with; more are earned with 15 and 40 kills with that gun, kept on the device. The long scope has two strengths: tap Aim again. Whoever has you in a long scope flashes.
+- **Gun models:** `HOLD` in `arms.ts` says where the hands, the shoulder and the magazine are, in the gun's own space (barrel along x). `tools/pipeline/arsenal.mjs` and `arsenal.json` turn the originals into a near one with moving parts and a light one for everybody else.
+- **Teams** are Infected and Military. Bots dress for their side, people come as themselves.
 - **Guns, kits and killstreaks:** what they do is in `rules.ts` (`Gun`, `throwIt`), how they look, sound and read is in `arms.ts`, and flags, Toast, fire and crows are drawn in `extras.ts`.
 
 ## Adding a map

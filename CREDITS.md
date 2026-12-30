@@ -75,6 +75,10 @@ Avatars: Construction_Male_01, Female_Adult_01, Female_Adult_08, Fire_Male_01, F
 - [wooden_military_crate](https://polyhaven.com/a/wooden_military_crate)
 - [worn_metal_rack](https://polyhaven.com/a/worn_metal_rack)
 
+## Guns in multiplayer
+
+3D models by Sint.fyi, CC BY 4.0, <https://github.com/inhabitants/sint-3d> (the Arsenal pack: compact submachine gun, pump shotgun, steel revolver, suppressed pistol, service pistol, bolt action sniper). Their makers say they were made with AI. For this game they were turned, scaled, thinned out, cut into moving parts and recompressed; `tools/pipeline/arsenal.mjs` does it. The red dot, ring sight and short scope are built by `src/mp/sights.ts`.
+
 ## Surfaces
 
 **Poly Haven**, CC0.
