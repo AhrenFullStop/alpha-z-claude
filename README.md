@@ -2,7 +2,7 @@
 
 They threw you out with the dead. Take the base back with them.
 
-**[Play it in your browser](https://ahrenfullstop.github.io/alpha-z-claude/)**. It is free, with no account and nothing to buy. For adults: blood, violence and dark themes.
+**[Play it in your browser](https://ahrenfullstop.github.io/alpha-z-game/)**. It is free, with no account and nothing to buy. For adults: blood, violence and dark themes.
 
 ![You and two followers in front of the roadblock](docs/road.jpg)
 

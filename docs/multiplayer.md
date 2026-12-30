@@ -11,6 +11,8 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 - **Bots** know only what they could see or hear. They walk on a net of points a metre apart that is worked out from the boxes of a map, on every floor, with its stairs, jumps, drops, ladders and slides. A new map needs no work for them.
 - A link is `mp.html?room=CODE`. Up to four friends in one room. The room is kept for two minutes when connections drop, and your score waits for you.
 
+- **Guns, kits and killstreaks:** what they do is in `rules.ts` (`Gun`, `throwIt`), how they look, sound and read is in `arms.ts`, and flags, Toast, fire and crows are drawn in `extras.ts`.
+
 ## Adding a map
 
 Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into `yard.ts`, a card into `PLACE` in `main.ts`, and a picture of 800 by 375 into `public/a/map/mp_<name>.webp`. Decks should end on whole metres from the middle, so that no point of the net lies exactly on an edge.
@@ -26,7 +28,7 @@ Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into 
 
 1. **A room you can talk in.** Lock-up Nine, links, voice, leaving and coming back, fifty dummies to test phones. *Done.*
 2. **One in the Chamber and Team Deathmatch.** Lock-up Nine and The Derrick, floors above floors, the first bots, blades and takedowns, scores, how you died, rematch, your own eyes as a switch, two sides in their colours, the list of open rooms, set-up in three pages with pictures of the maps. *Done.*
-3. **Killstreaks, the rules panel, Capture the Flag.** Carrow Close, Strand's House, more guns, kits. *The two maps are done.*
+3. **Killstreaks, the rules panel, Capture the Flag.** Carrow Close, Strand's House, five kits with four new guns, five killstreaks, Toast as the flag. *Done.*
 4. **Last One Standing, Attack and Defend.**
 5. **Prop Hunt, Patient Zero.**
 6. **Hold the Night** in The Regal.
