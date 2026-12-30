@@ -4,10 +4,16 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 
 ## How it works
 
-- **The match** is `src/mp/rules.ts`, written for Cheetah. It runs the same on every phone, thirty times a second. Nobody hosts: the free rooms at purrnet.dev decide what happened. Shots are judged on the shooter's own screen, then checked against where the other person was in the last half second and against the walls.
+- **The match** is `src/mp/rules.ts` (people, guns, scores, bots) and `src/mp/maps.ts` (the places, and where one can walk in them), written for Cheetah. It runs the same on every phone, thirty times a second. Nobody hosts: the free rooms at purrnet.dev decide what happened. Shots are judged on the shooter's own screen, then checked against where the other person was in the last half second and against the walls.
 - **The page** is `src/mp/main.ts` (you, the camera, the lobby), `people.ts` (bodies for everybody in the match) and `yard.ts` (a surface for every wall the match has put up).
 - **Voice** is `src/mp/voice.ts`. It goes from phone to phone with Trystero and has nothing to do with the match. If two phones cannot reach each other, a friend who reaches both passes the sound on.
+- **Open rooms** are listed in the lobby (`src/mp/hall.ts`). There is no server for the list: whoever has an open room says so on the free Nostr relays that voices already use to find each other, and whoever is looking asks. A room can also be kept to those who have the link.
+- **Bots** know only what they could see or hear. They walk on a net of points a metre apart that is worked out from the boxes of a map, on every floor, with its stairs, jumps, drops, ladders and slides. A new map needs no work for them.
 - A link is `mp.html?room=CODE`. Up to four friends in one room. The room is kept for two minutes when connections drop, and your score waits for you.
+
+## Adding a map
+
+Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into `yard.ts`, a card into `PLACE` in `main.ts`, and a picture of 800 by 375 into `public/a/map/mp_<name>.webp`. Decks should end on whole metres from the middle, so that no point of the net lies exactly on an edge.
 
 ## Building
 
@@ -19,7 +25,7 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 ## Steps
 
 1. **A room you can talk in.** Lock-up Nine, links, voice, leaving and coming back, fifty dummies to test phones. *Done.*
-2. **One in the Chamber and Team Deathmatch.** Lock-up Nine and The Derrick, floors above floors, the first bots, takedowns, scores, how you died, rematch, first person as a switch, team colours.
+2. **One in the Chamber and Team Deathmatch.** Lock-up Nine and The Derrick, floors above floors, the first bots, blades and takedowns, scores, how you died, rematch, your own eyes as a switch, two sides in their colours, the list of open rooms, set-up in three pages with pictures of the maps. *Done.*
 3. **Killstreaks, the rules panel, Capture the Flag.** Carrow Close, Strand's House, more guns, kits.
 4. **Last One Standing, Attack and Defend.**
 5. **Prop Hunt, Patient Zero.**
