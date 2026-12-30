@@ -24,6 +24,10 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 - **Last One Standing:** everybody wakes outside the wire (`Game.spot`) with nothing in his hands (gun 6). What lies about is `Loot`: walk over it, or press the button that appears to change guns. Rounds are counted. Once three are left, or four minutes, the crows give everybody away (`Game.crows`), so that hiding never wins.
 - **Attack and Defend** (`Game.siege`): getting ready, the power, the control room, then the sides swap. 100 for the whole place, 50 for the power, and the time decides between equals. Attacking people have up to two companions (`Fighter.heel`), who come back 20 seconds after they fall; bots never have any. Defenders send the guards with the same two buttons, lock up to five doors and wire one each.
 
+- **Rounds** (`Game.turns`, `Game.deal`): Prop Hunt and Patient Zero share them. Somebody goes first, whoever is caught changes sides, and points belong to people, not to sides: 3 for being left at the end or the last to go, 1 for each one caught. How strong the seekers are (`Game.tilt`) starts from what bots showed for that place and head count and then moves a little against whoever won the last round, so that both sides win about as often, whoever plays.
+- **Prop Hunt:** `Shape` says how big each piece is, `PIECE` in `rounds.ts` which model it wears. `Thing` is furniture that is nobody. The match decides what a shot hits (`Fighter.guess`), so a page never knows which chair is a person. Small groups play in a part of the place (`Game.part`, `Grid.fence`), marked with tape.
+- **Patient Zero:** `Fighter.bit` is 1 for the first and 2 for the ones they make. They hear steps through walls and get up again after 6 seconds, 14 after fire. The houses have doors only in this mode (`Yard.hang`); the living can bar six of them.
+
 ## Adding a map
 
 Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into `yard.ts`, a card into `PLACE` in `main.ts`, and a picture of 800 by 375 into `public/a/map/mp_<name>.webp`. Decks should end on whole metres from the middle, so that no point of the net lies exactly on an edge.
@@ -41,7 +45,7 @@ Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into 
 2. **One in the Chamber and Team Deathmatch.** Lock-up Nine and The Derrick, floors above floors, the first bots, blades and takedowns, scores, how you died, rematch, your own eyes as a switch, two sides in their colours, the list of open rooms, set-up in three pages with pictures of the maps. *Done.*
 3. **Killstreaks, the rules panel, Capture the Flag.** Carrow Close, Strand's House, five kits with four new guns, five killstreaks, Toast as the flag. *Done.*
 4. **Last One Standing, Attack and Defend.** Site 1, Site 2 and Harrow Command with doors, guards, things to find and companions. *Done.*
-5. **Prop Hunt, Patient Zero.**
+5. **Prop Hunt, Patient Zero.** Sixteen shapes, noises, decoys, wrong guesses that hurt; torches, fire bottles, doors to bar, a balance that finds its own middle. *Done.*
 6. **Hold the Night** in The Regal.
 7. **Battle Royale** in The Valley, and Hand-me-down.
 
