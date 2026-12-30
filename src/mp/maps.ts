@@ -1,15 +1,26 @@
 import { Physics3D, Simulated, Vec3, defineEntity, type i32 } from '@purrnet/cheetah';
 // The places, as the match knows them: boxes, ladders and one pipe to slide down. Everything else about a map is worked out from these, also where a bot can walk.
-/** 0 wall, 1 container, 2 side of an open one, 3 its roof, 4 barrier, 5 crate, 6 the ground, 7 deck, 8 step, 9 rail, 10 post, 11 pipe, 12 tank, 13 engine house, 14 sheet wall */
-export class Block extends Simulated { kind: i32 = 0; lo = Vec3.zero; hi = Vec3.zero; long = false; /** stops people, not bullets */ thin = false; }
+/** 0 wall, 1 container, 2 side of an open one, 3 its roof, 4 barrier, 5 crate, 6 the ground, 7 deck, 8 step, 9 rail, 10 post, 11 pipe, 12 tank, 13 engine house, 14 sheet wall, 15 house wall, 16 floor upstairs, 17 roof, 18 bus or lorry, 19 hedge, 20 garden fence, 21 furniture, 22 car, 23 parapet, 24 statue, 25 stone rim, 26 kennel, 27 shed, 28 white wall */
+export class Block extends Simulated { kind: i32 = 0; lo = Vec3.zero; hi = Vec3.zero; long = false; /** which colour, where a kind comes in several */ tone: i32 = 0; /** stops people, not bullets */ thin = false; }
 export const Wall = defineEntity({ block: Block, body: new Physics3D.Body({ type: 'static' }), box: new Physics3D.BoxCollider({ size: new Vec3(1, 1, 1) }) });
 /** a ladder: where its foot is, how high it goes, and which way you face on it */ export class Rung extends Simulated { at = Vec3.zero; top = 0; dx = 0; dz = 0; }
 /** something to slide down */ export class Slide extends Simulated { from = Vec3.zero; to = Vec3.zero; }
 export class Yard extends Simulated {
-  /** which map, and how often one has been put up, so that a page knows when to draw again */ static map: i32 = -1; static built: i32 = 0; static tick: i32 = 0; static since: i32 = 0; /** half its width and depth, round -1.5, -4.5 */ static hx: i32 = 14; static hz: i32 = 14;
-  static put(kind: i32, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void {
-    const X = -1.5; const Z = -4.5; Wall.spawn({ block: { kind, lo: new Vec3(X + x0, y0, Z + z0), hi: new Vec3(X + x1, y1, Z + z1), long: x1 - x0 > z1 - z0, thin: kind === 9 }, body: { position: new Vec3(X + (x0 + x1) * 0.5, (y0 + y1) * 0.5, Z + (z0 + z1) * 0.5) }, box: { size: new Vec3(x1 - x0, y1 - y0, z1 - z0) } });
+  /** which map, and how often one has been put up, so that a page knows when to draw again */ static map: i32 = -1; static built: i32 = 0; static tick: i32 = 0; static since: i32 = 0; /** where the two sides live, and where their flags stand */ static ax = 0; static az = 0; static bx = 0; static bz = 0; static fx = 0; static fz = 0; static gx = 0; static gz = 0; /** everything put up is put up twice: 1 turned half way round, 2 mirrored left to right */ static twin: i32 = 0; static tone: i32 = 0; /** half its width and depth, round -1.5, -4.5 */ static hx: i32 = 14; static hz: i32 = 14;
+  static put(kind: i32, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void { Yard.one(kind, x0, y0, z0, x1, y1, z1); if (Yard.twin === 1) Yard.one(kind, -x1, y0, -z1, -x0, y1, -z0); else if (Yard.twin === 2) Yard.one(kind, -x1, y0, z0, -x0, y1, z1); }
+  static one(kind: i32, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void {
+    const X = -1.5; const Z = -4.5; Wall.spawn({ block: { kind, lo: new Vec3(X + x0, y0, Z + z0), hi: new Vec3(X + x1, y1, Z + z1), long: x1 - x0 > z1 - z0, thin: kind === 9, tone: Yard.tone }, body: { position: new Vec3(X + (x0 + x1) * 0.5, (y0 + y1) * 0.5, Z + (z0 + z1) * 0.5) }, box: { size: new Vec3(x1 - x0, y1 - y0, z1 - z0) } });
   }
+  /** a wall along x or along z with holes in it. For each hole: where its middle is, how wide, how high its sill and its top */
+  static side(kind: i32, x0: number, z0: number, x1: number, z1: number, y: number, h: number, ops: number[]): void {
+    const t = 0.125; const along = x1 > x0; let c = along ? x0 : z0; const end = along ? x1 : z1;
+    for (let i: i32 = 0; i + 3 < ops.length; i += 4) { const a = ops[i] - ops[i + 1] * 0.5; const b = ops[i] + ops[i + 1] * 0.5; Yard.bit(kind, along, x0, z0, c, a, y, y + h, t); if (ops[i + 2] > 0) Yard.bit(kind, along, x0, z0, a, b, y, y + ops[i + 2], t); if (ops[i + 3] < h) Yard.bit(kind, along, x0, z0, a, b, y + ops[i + 3], y + h, t); c = b; }
+    Yard.bit(kind, along, x0, z0, c, end, y, y + h, t);
+  }
+  static bit(kind: i32, along: boolean, x: number, z: number, a: number, b: number, y0: number, y1: number, t: number): void { if (b - a < 0.02) return; if (along) Yard.put(kind, a, y0, z - t, b, y1, z + t); else Yard.put(kind, x - t, y0, a, x + t, y1, b); }
+  /** ten steps up to a floor three metres above, from one place, going one way */
+  static stairs(x: number, z: number, dx: number, dz: number, y: number, w: number): void { for (let i: i32 = 0; i < 10; i++) { const a = i * 0.32; const b = a + 0.32; const h = y + 0.273 * (i + 1); if (dx !== 0) Yard.put(8, Math.min(x + dx * a, x + dx * b), h - 0.3, z - w * 0.5, Math.max(x + dx * a, x + dx * b), h, z + w * 0.5); else Yard.put(8, x - w * 0.5, h - 0.3, Math.min(z + dz * a, z + dz * b), x + w * 0.5, h, Math.max(z + dz * a, z + dz * b)); } }
+  static homes(ax: number, az: number, bx: number, bz: number, fx: number, fz: number, gx: number, gz: number): void { const X = -1.5; const Z = -4.5; Yard.ax = X + ax; Yard.az = Z + az; Yard.bx = X + bx; Yard.bz = Z + bz; Yard.fx = X + fx; Yard.fz = Z + fz; Yard.gx = X + gx; Yard.gz = Z + gz; }
   /** one container, by its middle */
   static box(x: number, z: number, long: boolean, open: boolean): void {
     const a = long ? 3.05 : 1.22; const b = long ? 1.22 : 3.05;
@@ -20,15 +31,15 @@ export class Yard extends Simulated {
   }
   /** four walls round everything */
   static ring(kind: i32, x: number, z: number, h: number): void { Yard.put(6, -x - 14, -1, -z - 14, x + 14, 0, z + 14); Yard.put(kind, -x - 0.4, 0, -z - 0.4, x + 0.4, h, -z); Yard.put(kind, -x - 0.4, 0, z, x + 0.4, h, z + 0.4); Yard.put(kind, -x - 0.4, 0, -z, -x, h, z); Yard.put(kind, x, 0, -z, x + 0.4, h, z); }
-  static ladder(x: number, y: number, z: number, top: number, dx: number, dz: number): void { Rung.spawn({ at: new Vec3(-1.5 + x, y, -4.5 + z), top, dx, dz }); }
+  static ladder(x: number, y: number, z: number, top: number, dx: number, dz: number): void { Rung.spawn({ at: new Vec3(-1.5 + x, y, -4.5 + z), top, dx, dz }); if (Yard.twin === 1) Rung.spawn({ at: new Vec3(-1.5 - x, y, -4.5 - z), top, dx: -dx, dz: -dz }); else if (Yard.twin === 2) Rung.spawn({ at: new Vec3(-1.5 - x, y, -4.5 + z), top, dx: -dx, dz }); }
   static raise(map: i32): void {
     if (Yard.map === map) return;
     for (const w of Block.findAll()) w.destroy(); for (const r of Rung.findAll()) r.destroy(); for (const s of Slide.findAll()) s.destroy();
-    Yard.map = map; Yard.built += 1; Yard.since = Yard.tick; if (map === 1) Yard.derrick(); else Yard.lockup();
+    Yard.map = map; Yard.built += 1; Yard.since = Yard.tick; Yard.twin = 0; Yard.tone = 0; if (map === 1) Yard.derrick(); else if (map === 2) Yard.close(); else if (map === 3) Yard.villa(); else Yard.lockup(); Yard.twin = 0;
   }
   /** Lock-up Nine: a square with four smaller squares inside it */
   static lockup(): void {
-    Yard.hx = 14; Yard.hz = 14; Yard.ring(0, 14, 14, 4);
+    Yard.hx = 14; Yard.hz = 14; Yard.homes(-11.5, -11.5, 11.5, 11.5, -11.5, -11.5, 11.5, 11.5); Yard.ring(0, 14, 14, 4);
     Yard.box(-5.5, -7.25, true, false); Yard.box(-5.5, -3.75, true, true); Yard.box(3.75, -5.5, false, false); Yard.box(7.25, -5.5, false, false);
     Yard.box(-7.25, 5.5, false, false); Yard.box(-3.75, 5.5, false, false); Yard.box(5.5, 3.75, true, true); Yard.box(5.5, 7.25, true, false);
     for (let s: i32 = -1; s < 2; s += 2) {
@@ -39,7 +50,7 @@ export class Yard extends Simulated {
   }
   /** The Derrick: a square of sand, and in the middle of it a tower everybody wants to be on */
   static derrick(): void {
-    Yard.hx = 18; Yard.hz = 18; Yard.ring(14, 18, 18, 3.6);
+    Yard.hx = 18; Yard.hz = 18; Yard.homes(-15.5, -15.5, 15.5, 15.5, -15.5, -15.5, 15.5, 15.5); Yard.ring(14, 18, 18, 3.6);
     /* the tower: an engine house, and three decks one above the other */
     Yard.put(13, -2, 0, -2, 2, 2.8, 2); Yard.put(7, -5, 2.8, -5, 5, 3, 5); Yard.put(13, -1.4, 3, -1.4, 1.4, 5.8, 1.4); Yard.put(7, -3, 5.8, -3, 3, 6, 3); Yard.put(7, -2, 8.8, -2, 2, 9, 2);
     for (let a: i32 = -1; a < 2; a += 2) for (let b: i32 = -1; b < 2; b += 2) {
@@ -65,6 +76,38 @@ export class Yard extends Simulated {
     Yard.put(5, -9.6, 0, -8.6, -8, 1.7, -7); Yard.put(5, -8, 0, -8.6, -7, 0.95, -7.6); Yard.put(5, 7, 0, 5.6, 8.6, 1.7, 7.2); Yard.put(5, 8.6, 0, 5.6, 9.6, 0.95, 6.6); Yard.put(5, 7.6, 0, -7.4, 9, 0.95, -6); Yard.put(5, -9.2, 0, 5, -7.8, 0.95, 6.4);
     Yard.put(4, -9, 0, -1.6, -8.3, 0.95, 1.6); Yard.put(4, 8.5, 0, -1.6, 9.2, 0.95, 1.6);
   }
+  /** Carrow Close: two houses staring at each other across a street, the week everybody was moved out. The second is the first, turned round. */
+  static close(): void {
+    Yard.hx = 26; Yard.hz = 17; Yard.homes(-22.5, 0, 22.5, 0, -23.5, -4.5, 23.5, 4.5); Yard.ring(20, 26, 17, 3.4); Yard.twin = 1;
+    /* downstairs: a hall and a kitchen */ const G = 2.8;
+    const e0: number[] = [-5.5, 2, 0.7, 2.8, -0.5, 1.5, 0, 2.2, 3.5, 2, 0.7, 2.8]; Yard.side(15, -8, -8, -8, 7, 0, G, e0); const w0: number[] = [4.5, 1.5, 0, 2.2]; Yard.side(15, -18, -8, -18, 7, 0, G, w0);
+    const n0: number[] = [-12.5, 2, 0.7, 2.8]; Yard.side(15, -18, -8, -8, -8, 0, G, n0); const s0: number[] = [-11.5, 1.5, 0, 2.2]; Yard.side(15, -18, 7, -8, 7, 0, G, s0); Yard.tone = 1; const i0: number[] = [-13.5, 1.6, 0, 2.2]; Yard.side(15, -17.87, 1, -8.13, 1, 0, G, i0); Yard.tone = 0;
+    /* the stairs, and the floor they come up through */ Yard.stairs(-17.1, -1.2, 0, -1, 0, 1.5); Yard.put(16, -16.3, G, -8, -8, 3, 7); Yard.put(16, -18, G, -8, -16.3, 3, -4.4); Yard.put(16, -18, G, -1, -16.3, 3, 7); Yard.put(9, -16.3, 3, -4.4, -16.22, 3.95, -0.92); Yard.put(9, -17.87, 3, -1, -16.3, 3.95, -0.92);
+    /* upstairs: two rooms, two windows on the street, and a door to the balcony */
+    const e1: number[] = [-4.5, 2.2, 0.95, 2.5, 3.5, 2.2, 0.95, 2.5]; Yard.side(15, -8, -8, -8, 7, 3, G, e1); const w1: number[] = [3.5, 1.5, 0, 2.2]; Yard.side(15, -18, -8, -18, 7, 3, G, w1); const n1: number[] = [-12.5, 1.6, 0.95, 2.3]; Yard.side(15, -18, -8, -8, -8, 3, G, n1); const s1: number[] = [-13.5, 1.6, 0.95, 2.3]; Yard.side(15, -18, 7, -8, 7, 3, G, s1); Yard.tone = 1; const i1: number[] = [-11.5, 1.6, 0, 2.2]; Yard.side(15, -16.2, 1, -8.13, 1, 3, G, i1); Yard.tone = 0; Yard.put(17, -18.3, 5.8, -8.3, -7.7, 6, 7.3);
+    /* the balcony, and steps down into the garden */ Yard.put(16, -20.5, G, 1, -18.1, 3, 6); Yard.stairs(-19.5, -2.2, 0, 1, 0, 1.7); Yard.put(9, -20.5, 3, 1, -20.42, 3.95, 6); Yard.put(9, -20.5, 3, 5.92, -18.13, 3.95, 6); Yard.put(10, -20.4, 0, 5.6, -20.1, G, 5.9);
+    /* what they left behind */ Yard.put(21, -13.6, 0, -4.4, -11.4, 0.8, -3.4); Yard.put(21, -9.3, 0, -3.6, -8.4, 0.75, -1.6); Yard.put(21, -17.6, 0, 1.3, -14.8, 0.95, 2); Yard.put(21, -12.4, 0, 3.6, -10.4, 0.8, 4.8); Yard.put(21, -14.6, 3, -7.6, -12.6, 3.6, -5.4); Yard.put(21, -10.4, 3, 1.3, -8.4, 3.95, 2); Yard.put(21, -16.4, 3, 4.9, -14.4, 3.6, 6.7);
+    /* the garage */ Yard.tone = 2; const g0: number[] = [13, 4, 0, 2.3]; Yard.side(15, -9, 10, -9, 16, 0, 2.6, g0); const g1: number[] = [12.5, 1.5, 0, 2.2]; Yard.side(15, -17, 10, -17, 16, 0, 2.6, g1); const g2: number[] = []; Yard.side(15, -17, 10, -9, 10, 0, 2.6, g2); Yard.side(15, -17, 16, -9, 16, 0, 2.6, g2); Yard.put(17, -17.2, 2.6, 9.8, -8.8, 2.8, 16.2); Yard.tone = 0; Yard.put(21, -15.4, 0, 14.6, -12, 0.95, 15.7); Yard.put(5, -12.8, 0, 10.4, -11.6, 0.95, 11.6);
+    /* the street: a bus on one side, a lorry on the other */ Yard.put(18, -5, 0, -12, -2, 3, -1); Yard.put(22, -6.6, 0, 6.4, -4.7, 1.35, 10.8); Yard.put(19, -7.4, 0, -15.4, -6.7, 0.95, -12.4);
+    /* the gardens */ Yard.put(27, -23.6, 0, -13, -21, 2.3, -10.4); Yard.put(19, -24.6, 0, 8.7, -20, 0.95, 9.4); Yard.put(19, -16.4, 0, -11.4, -10, 0.95, -10.7); Yard.put(19, -22, 0, -7.2, -19.4, 0.95, -6.5); Yard.put(5, -24.8, 0, 13, -23.6, 0.95, 14.2);
+    Yard.twin = 0; Yard.put(22, -0.95, 0, -2.2, 0.95, 1.35, 2.2);
+  }
+  /** Strand's House: a long drive, a courtyard, and rooms either side of it with terraces on their roofs */
+  static villa(): void {
+    Yard.hx = 33; Yard.hz = 23; Yard.homes(-29.5, 0.5, 29.5, 0.5, -29.5, 10.5, 29.5, 10.5); Yard.ring(28, 33, 23, 3.6); Yard.twin = 2; Yard.tone = 3; const G = 2.8;
+    /* the front rooms */ const a0: number[] = [-21.5, 3, 0, 2.4, -12.5, 2, 0.7, 2.8]; Yard.side(15, -25, -11, -9, -11, 0, G, a0); const a1: number[] = [-16.5, 1.6, 0, 2.2]; Yard.side(15, -25, -1, -9, -1, 0, G, a1); const a2: number[] = [-5.5, 2.4, 0, 2.4]; Yard.side(15, -9, -11, -9, -1, 0, G, a2); const a3: number[] = [-3.5, 1.5, 0, 2.2]; Yard.side(15, -25, -11, -25, -1, 0, G, a3); const a4: number[] = [-8.5, 1.6, 0, 2.2]; Yard.side(15, -17, -10.87, -17, -5, 0, G, a4);
+    Yard.put(16, -25.1, G, -11.1, -8.9, 3, -0.9);
+    /* the back rooms */ const b0: number[] = [-20.5, 1.6, 0, 2.2, -15.5, 2, 0.7, 2.8]; Yard.side(15, -25, 2, -12, 2, 0, G, b0); const b1: number[] = [-22.5, 2, 0.7, 2.8, -16.5, 1.6, 0, 2.2]; Yard.side(15, -25, 11, -12, 11, 0, G, b1); const b2: number[] = [6.5, 2.4, 0, 2.4]; Yard.side(15, -12, 2, -12, 11, 0, G, b2); const b3: number[] = [6.5, 2, 0.7, 2.8]; Yard.side(15, -25, 2, -25, 11, 0, G, b3); Yard.put(16, -25.1, G, 1.9, -11.9, 3, 11.1);
+    /* up to the terraces: steps from the courtyard, a bridge between the roofs, a ladder at the back */ Yard.stairs(-8.05, 1.4, 0, -1, 0, 1.5); Yard.put(16, -8.9, G, -3.8, -7.2, 3, -1.8); Yard.put(10, -7.5, 0, -3.7, -7.25, G, -3.45); Yard.put(16, -15, G, -0.9, -12.9, 3, 1.9); Yard.ladder(-18.5, 0, 11.1, 3, 0, -1);
+    Yard.put(23, -25.1, 3, -11.1, -8.9, 3.95, -10.85); Yard.put(23, -25.1, 3, -10.85, -24.85, 3.95, -0.9); Yard.put(23, -9.15, 3, -10.85, -8.9, 3.95, -3.8); Yard.put(23, -9.15, 3, -1.8, -8.9, 3.95, -0.9); Yard.put(23, -24.85, 3, -1.15, -15, 3.95, -0.9); Yard.put(23, -12.9, 3, -1.15, -9.15, 3.95, -0.9);
+    Yard.put(23, -25.1, 3, 1.9, -24.85, 3.95, 11.1); Yard.put(23, -24.85, 3, 1.9, -15, 3.95, 2.15); Yard.put(23, -12.9, 3, 1.9, -11.9, 3.95, 2.15); Yard.put(23, -12.15, 3, 2.15, -11.9, 3.95, 11.1); Yard.put(23, -24.85, 3, 10.85, -19.6, 3.95, 11.1); Yard.put(23, -17.4, 3, 10.85, -12.15, 3.95, 11.1); Yard.put(9, -15, 3, -0.9, -14.92, 3.95, 1.9); Yard.put(9, -12.98, 3, -0.9, -12.9, 3.95, 1.9); Yard.put(9, -7.28, 3, -3.8, -7.2, 3.95, -1.8); Yard.put(9, -8.9, 3, -3.8, -7.2, 3.95, -3.72);
+    Yard.put(5, -21.6, 3, -7, -20.2, 3.95, -5.6); Yard.put(5, -19, 3, 5, -17.6, 3.95, 6.4);
+    /* inside */ Yard.put(21, -14.4, 0, -7.4, -11.6, 0.95, -6.4); Yard.put(22, -23.4, 0, -8.6, -21.5, 1.35, -4.2); Yard.put(21, -20.6, 0, 6, -17.6, 0.8, 7.2); Yard.put(21, -15.4, 0, 9.4, -12.6, 0.95, 10.4); Yard.put(21, -24.4, 0, 2.6, -23.4, 0.95, 4.6);
+    /* the drive, the gardens, and the kennels */ Yard.put(18, -21, 0, -20, -16, 2.4, -17.8); Yard.put(25, -30, 0, -7, -28.4, 0.95, -2.4); Yard.put(25, -8, 0, -15.6, -5, 0.95, -14.6); Yard.put(25, -30.6, 0, -16.6, -27, 0.95, -15.6); Yard.put(25, -29, 0, 3.4, -28, 0.95, 7);
+    for (let i: i32 = 0; i < 3; i++) Yard.put(26, -24.4 + i * 4, 0, 18.6, -22.8 + i * 4, 1.15, 20.2); Yard.put(19, -26, 0, 14.4, -21, 0.95, 15); Yard.put(19, -18, 0, 14.4, -13, 0.95, 15);
+    /* round the dry pool */ Yard.put(25, -9.5, 0, 13, -1.6, 0.95, 13.6); Yard.put(25, -9.5, 0, 19.4, -1.6, 0.95, 20); Yard.put(25, -9.5, 0, 13.6, -8.9, 0.95, 15.6); Yard.put(25, -9.5, 0, 17.4, -8.9, 0.95, 19.4); Yard.put(10, -6.6, 0, 8.4, -6.2, 2.8, 8.8); Yard.put(10, -6.6, 0, -9.8, -6.2, 2.8, -9.4);
+    /* himself, twice life size, and a fountain nobody has filled */ Yard.twin = 0; Yard.tone = 0; Yard.put(25, -1.8, 0, -20.3, 1.8, 0.95, -16.7); Yard.put(24, -0.5, 0.95, -19, 0.5, 4.4, -18); Yard.put(25, -2.6, 0, -4.1, 2.6, 0.7, 1.1); Yard.put(24, -0.55, 0.7, -2.05, 0.55, 2.6, -0.95); Yard.put(21, -1.4, 0, 15.6, 1.4, 0.8, 17.2);
+  }
   /** nothing solid between two points */
   static clear(a: Vec3, b: Vec3): boolean { return Yard.way(a, b) > 0.985; }
   /** how much of the way from a to b is clear */
@@ -86,21 +129,33 @@ export class Yard extends Simulated {
 export class Grid extends Simulated {
   static built: i32 = -1; static w: i32 = 0; static d: i32 = 0; static x0 = 0; static z0 = 0; /** the first point of each cell, and from there the next one up */ static first: i32[] = []; static next: i32[] = [];
   static px: number[] = []; static py: number[] = []; static pz: number[] = []; /** eight ways out of every point: nothing, or the other point times four plus one, plus how (0 walk, 1 jump, 2 drop) */ static link: i32[] = [];
-  /** every point that is not on the ground, and not just a crate */ static high: i32[] = []; /** ladders and slides */ static wayA: i32[] = []; static wayB: i32[] = []; static size: i32 = 0;
-  /** the highest thing to stand on there that is no higher than y */ static under(x: number, z: number, y: number): number { let h = -9; for (const w of Block.findAll()) if (x >= w.lo.x && x <= w.hi.x && z >= w.lo.z && z <= w.hi.z && w.hi.y <= y && w.hi.y > h) h = w.hi.y; return h; }
-  /** room for a person */ static room(x: number, z: number, y: number): boolean { for (const w of Block.findAll()) if (w.hi.y > y + 0.33 && w.lo.y < y + 1.78) { const dx = x - Math.max(w.lo.x, Math.min(w.hi.x, x)); const dz = z - Math.max(w.lo.z, Math.min(w.hi.z, z)); if (dx * dx + dz * dz < 0.109) return false; } return true; }
+  /** every point that is not on the ground, and not just a crate */ static high: i32[] = []; /** every point somebody can really get to, and the ones of those on the ground */ static good: i32[] = []; static low: i32[] = []; /** ladders and slides */ static wayA: i32[] = []; static wayB: i32[] = []; static size: i32 = 0;
+  /** the boxes again, sorted into squares of four metres, so that nobody has to look through all of them */ static bin: i32[] = []; static binAt: i32[] = []; static bw: i32 = 0; static bd: i32 = 0; static l0: number[] = []; static l1: number[] = []; static l2: number[] = []; static h0: number[] = []; static h1: number[] = []; static h2: number[] = [];
+  static sort(): void {
+    Grid.bin.length = 0; Grid.binAt.length = 0; Grid.l0.length = 0; Grid.l1.length = 0; Grid.l2.length = 0; Grid.h0.length = 0; Grid.h1.length = 0; Grid.h2.length = 0; for (const w of Block.findAll()) { Grid.l0.push(w.lo.x); Grid.l1.push(w.lo.y); Grid.l2.push(w.lo.z); Grid.h0.push(w.hi.x); Grid.h1.push(w.hi.y); Grid.h2.push(w.hi.z); }
+    Grid.bw = Math.floor(Yard.hx / 2) + 3; Grid.bd = Math.floor(Yard.hz / 2) + 3; const n: i32 = Grid.l0.length; for (let b: i32 = 0; b < Grid.bd; b++) for (let a: i32 = 0; a < Grid.bw; a++) { Grid.binAt.push(Grid.bin.length); const x = Grid.x0 - 4 + a * 4; const z = Grid.z0 - 4 + b * 4; for (let i: i32 = 0; i < n; i++) if (Grid.h0[i] > x - 0.5 && Grid.l0[i] < x + 4.5 && Grid.h2[i] > z - 0.5 && Grid.l2[i] < z + 4.5) Grid.bin.push(i); } Grid.binAt.push(Grid.bin.length);
+  }
+  static square(x: number, z: number): i32 { const a: i32 = Math.floor((x - Grid.x0 + 4) / 4); const b: i32 = Math.floor((z - Grid.z0 + 4) / 4); return Math.max(0, Math.min(Grid.bd - 1, b)) * Grid.bw + Math.max(0, Math.min(Grid.bw - 1, a)); }
+  /** the highest thing to stand on there that is no higher than y */ static under(x: number, z: number, y: number): number { let h = -9; if (Grid.binAt.length === 0) return h; const q: i32 = Grid.square(x, z); for (let j: i32 = Grid.binAt[q]; j < Grid.binAt[q + 1]; j++) { const i: i32 = Grid.bin[j]; const t = Grid.h1[i]; if (t <= y && t > h && x >= Grid.l0[i] && x <= Grid.h0[i] && z >= Grid.l2[i] && z <= Grid.h2[i]) h = t; } return h; }
+  /** room for a person */ static room(x: number, z: number, y: number): boolean { if (Grid.binAt.length === 0) return true; const q: i32 = Grid.square(x, z); for (let j: i32 = Grid.binAt[q]; j < Grid.binAt[q + 1]; j++) { const i: i32 = Grid.bin[j]; if (Grid.h1[i] > y + 0.33 && Grid.l1[i] < y + 1.78) { const dx = x - Math.max(Grid.l0[i], Math.min(Grid.h0[i], x)); const dz = z - Math.max(Grid.l2[i], Math.min(Grid.h2[i], z)); if (dx * dx + dz * dz < 0.109) return false; } } return true; }
   static make(): void {
-    Grid.built = Yard.built; Grid.w = Yard.hx * 2; Grid.d = Yard.hz * 2; Grid.x0 = -1.5 - Yard.hx; Grid.z0 = -4.5 - Yard.hz; Grid.first.length = 0; Grid.next.length = 0; Grid.px.length = 0; Grid.py.length = 0; Grid.pz.length = 0; Grid.link.length = 0; Grid.wayA.length = 0; Grid.wayB.length = 0; Grid.high.length = 0;
+    Grid.built = Yard.built; Grid.w = Yard.hx * 2; Grid.d = Yard.hz * 2; Grid.x0 = -1.5 - Yard.hx; Grid.z0 = -4.5 - Yard.hz; Grid.first.length = 0; Grid.next.length = 0; Grid.px.length = 0; Grid.py.length = 0; Grid.pz.length = 0; Grid.link.length = 0; Grid.wayA.length = 0; Grid.wayB.length = 0; Grid.high.length = 0; Grid.sort();
     for (let c: i32 = 0; c < Grid.w * Grid.d; c++) {
       const x = Grid.x0 + c % Grid.w + 0.5; const z = Grid.z0 + Math.floor(c / Grid.w) + 0.5; Grid.first.push(-1); let y = 30; let last: i32 = -1;
       for (let k: i32 = 0; k < 6; k++) { const h = Grid.under(x, z, y); if (h < -0.5) break; y = h - 0.4; if (!Grid.room(x, z, h)) continue; const id: i32 = Grid.px.length; Grid.px.push(x); Grid.py.push(h); Grid.pz.push(z); Grid.next.push(-1); if (last < 0) Grid.first[c] = id; else Grid.next[last] = id; last = id; }
     }
-    Grid.size = Grid.px.length; for (let i: i32 = 0; i < Grid.size; i++) if (Grid.py[i] > 2.7) Grid.high.push(i);
+    Grid.size = Grid.px.length;
     for (let i: i32 = 0; i < Grid.size; i++) for (let k: i32 = 0; k < 8; k++) Grid.link.push(Grid.join(i, k));
     /* no cutting of corners */
     for (let i: i32 = 0; i < Grid.size; i++) for (let k: i32 = 1; k < 8; k += 2) if (Grid.link[i * 8 + k] % 4 !== 1 || Grid.link[i * 8 + k - 1] % 4 !== 1 || Grid.link[i * 8 + (k + 1) % 8] % 4 !== 1) Grid.link[i * 8 + k] = 0;
     for (const r of Rung.findAll()) { const a = Grid.near(r.at.x - r.dx * 0.6, r.at.y, r.at.z - r.dz * 0.6); const b = Grid.near(r.at.x + r.dx * 0.7, r.top, r.at.z + r.dz * 0.7); if (a >= 0 && b >= 0) { Grid.wayA.push(a); Grid.wayB.push(b); } }
     for (const s of Slide.findAll()) { const a = Grid.near(s.from.x - 0.8, s.from.y - 0.9, s.from.z - 0.8); const b = Grid.near(s.to.x, 0, s.to.z); if (a >= 0 && b >= 0) { Grid.wayA.push(a); Grid.wayB.push(b); } }
+    Grid.flood();
+  }
+  /** starting from the first base, wherever one can walk */
+  static flood(): void {
+    Grid.good.length = 0; Grid.low.length = 0; const seen: i32[] = []; for (let i: i32 = 0; i < Grid.size; i++) seen.push(0); const s: i32 = Grid.near(Yard.ax, 0, Yard.az); if (s < 0) return; Grid.good.push(s); seen[s] = 1;
+    for (let q: i32 = 0; q < Grid.good.length; q++) { const u: i32 = Grid.good[q]; if (Grid.py[u] > 2.7) Grid.high.push(u); else if (Grid.py[u] < 0.5) Grid.low.push(u); for (let k: i32 = 0; k < 8 + Grid.wayA.length; k++) { let v: i32 = -1; if (k < 8) { const l: i32 = Grid.link[u * 8 + k]; const how: i32 = l % 4; if (l !== 0) v = Math.floor((l - how) / 4); } else if (Grid.wayA[k - 8] === u) v = Grid.wayB[k - 8]; if (v >= 0 && seen[v] === 0) { seen[v] = 1; Grid.good.push(v); } } }
   }
   /** the eight ways, going round */ static wx(k: i32): i32 { return k === 0 || k === 1 || k === 7 ? 1 : k === 3 || k === 4 || k === 5 ? -1 : 0; } static wz(k: i32): i32 { return k === 1 || k === 2 || k === 3 ? 1 : k === 5 || k === 6 || k === 7 ? -1 : 0; }
   static join(i: i32, k: i32): i32 {
@@ -112,7 +167,8 @@ export class Grid extends Simulated {
       const t = Grid.py[to];
       if (ok && Math.abs(t - h) < 0.06) return to * 4 + 1;
       /* up onto something, or down off it: only straight ahead, and only if nothing is in the way */
-      if (k % 2 === 0 && best === 0) { if (t > y + 0.33 && t < y + 1.02 && Grid.room(x + ax * 0.3, z + az * 0.3, t)) best = to * 4 + 2; else if (t < y - 0.35 && Grid.room(x + ax * 0.35, z + az * 0.35, y) && Grid.room(x + ax * 0.6, z + az * 0.6, y) && Grid.room(x + ax, z + az, y)) best = to * 4 + 3; }
+      if (!ok && k % 2 === 0 && Math.abs(t - y) < 0.3 && Grid.room(x + ax * 0.25, z + az * 0.25, y + 0.8) && Grid.room(x + ax * 0.5, z + az * 0.5, y + 0.8) && Grid.room(x + ax * 0.75, z + az * 0.75, y + 0.8)) /* over a sill or a low wall */ return to * 4 + 2;
+      if (k % 2 === 0 && best === 0) { if (t > y + 0.33 && t < y + 1.02 && Grid.room(x + ax * 0.3, z + az * 0.3, t)) best = to * 4 + 2; else if (t < y - 0.35 && Grid.under(x + ax, z + az, y + 0.1) < t + 0.06 && Grid.room(x + ax * 0.35, z + az * 0.35, y) && Grid.room(x + ax * 0.6, z + az * 0.6, y) && Grid.room(x + ax, z + az, y)) best = to * 4 + 3; }
       to = Grid.next[to];
     }
     return best;
@@ -125,7 +181,11 @@ export class Grid extends Simulated {
   }
   /** can he stand here, on this floor? */ static on(x: number, y: number, z: number): boolean { const cx: i32 = Math.floor(x - Grid.x0); const cz: i32 = Math.floor(z - Grid.z0); if (cx < 0 || cz < 0 || cx >= Grid.w || cz >= Grid.d) return false; let k: i32 = Grid.first[cz * Grid.w + cx]; while (k >= 0) { if (Math.abs(Grid.py[k] - y) < 0.5) return true; k = Grid.next[k]; } return false; }
   /** a straight walk from one place to another without leaving the floor */
-  static flat(ax: number, ay: number, az: number, bx: number, bz: number): boolean { const l = Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)); const n: i32 = Math.ceil(l / 0.45); for (let i: i32 = 1; i < n; i++) { const t = i / n; const x = ax + (bx - ax) * t; const z = az + (bz - az) * t; if (!Grid.on(x, ay, z)) return false; } return true; }
+  static flat(ax: number, ay: number, az: number, bx: number, bz: number): boolean {
+    let u: i32 = Grid.near(ax, ay, az); if (u < 0) return false; const l = Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)); const n: i32 = Math.ceil(l / 0.3);
+    for (let i: i32 = 1; i <= n; i++) { const t = i / n; const cx: i32 = Math.floor(ax + (bx - ax) * t - Grid.x0); const cz: i32 = Math.floor(az + (bz - az) * t - Grid.z0); const ux: i32 = Math.floor(Grid.px[u] - Grid.x0); const uz: i32 = Math.floor(Grid.pz[u] - Grid.z0); const dx: i32 = cx - ux; const dz: i32 = cz - uz; if (dx === 0 && dz === 0) continue; if (Math.abs(dx) > 1 || Math.abs(dz) > 1) return false; let k: i32 = -1; for (let q: i32 = 0; q < 8; q++) if (Grid.wx(q) === dx && Grid.wz(q) === dz) k = q; const w: i32 = Grid.link[u * 8 + k]; if (w % 4 !== 1) return false; u = Math.floor((w - 1) / 4); }
+    return true;
+  }
   /** the way from one point to another, last point first. Places near `shun` cost more, and every walker has lanes of his own he likes better. */
   static route(from: i32, to: i32, shun: Vec3, fear: number, taste: i32): i32[] {
     const out: i32[] = []; if (from < 0 || to < 0 || from === to) return out; const cost: number[] = []; const came: i32[] = []; for (let i: i32 = 0; i < Grid.size; i++) { cost.push(1000000); came.push(-1); }

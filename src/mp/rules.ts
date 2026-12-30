@@ -43,10 +43,10 @@ export class Game extends Simulated {
   /** a place to come back to: far from anybody who could be waiting there, and near your own side */
   static spot(team: i32, me: i32): Vec3 {
     let best = new Vec3(-1.5, 0.95, 5); let top = -9999; const t = team >= 0 && Game.teams(); const early = Game.phase === 1 || Game.phase === 2 && Game.clock < 60;
-    for (let i: i32 = 0; i < 16; i++) {
-      if (Grid.size === 0) break; const k: i32 = Math.floor(Math.random() * (Grid.size - 0.01)); const y = Grid.py[k]; if (y > 0.5) continue; const p = new Vec3(Grid.px[k], y + 0.98, Grid.pz[k]); let s = Math.random() * 3; let foe = 30; let mate = 30;
+    for (let i: i32 = 0; i < 24; i++) {
+      if (Grid.low.length === 0) break; const w: i32 = Math.floor(Math.random() * (Grid.low.length - 0.01)); const k: i32 = Grid.low[w]; const y = Grid.py[k]; if (y > 0.5) continue; const p = new Vec3(Grid.px[k], y + 0.98, Grid.pz[k]); let s = Math.random() * 3; let foe = 30; let mate = 30;
       for (const o of Fighter.findAll()) { if (o.n === me || o.out > 0) continue; const d = o.position.distance(p); if (t && o.team === team) mate = Math.min(mate, d); else { foe = Math.min(foe, d); if (d < 34 && Yard.clear(p.add(new Vec3(0, 0.6, 0)), o.position.add(new Vec3(0, 0.6, 0)))) s -= 9; } }
-      s += Math.min(foe, 20); if (mate < 2) s -= 6; if (t) { if (early) s += (p.z + 4.5) * (team === 0 ? -1.6 : 1.6); else s += Math.max(0, 14 - mate) * 0.5; } if (s > top) { top = s; best = p; }
+      s += Math.min(foe, 20); if (mate < 2) s -= 6; if (t) { if (early) { const hx = p.x - (team === 0 ? Yard.ax : Yard.bx); const hz = p.z - (team === 0 ? Yard.az : Yard.bz); s -= Math.sqrt(hx * hx + hz * hz) * 2.4; } else s += Math.max(0, 14 - mate) * 0.5; } if (s > top) { top = s; best = p; }
     }
     return best;
   }
@@ -65,7 +65,7 @@ export class Desk extends Simulated {
   @command set(key: i32, v: i32, sender?: Sender) {
     if (key === 9 && Desk.may(sender!)) { Game.open = v === 1; return; } if (!Desk.may(sender!) || Game.phase === 1 || Game.phase === 2) return;
     if (key === 0 && Game.mode !== v) { Game.mode = v === 2 ? 2 : 1; Game.goal = v === 2 ? 30 : 10; Game.minutes = v === 2 ? 8 : 6; const all: i32 = Game.botsA + Game.botsB; if (v === 2) { Game.botsB = Math.floor((all + 1) / 2); Game.botsA = all - Game.botsB; } else { Game.botsA = all; Game.botsB = 0; } for (const f of Fighter.findAll()) { if (f.bot) f.destroy(); f.fresh2(); } }
-    else if (key === 1) Game.map = v === 1 ? 1 : 0; else if (key === 2) Game.goal = Math.max(1, Math.min(100, v)); else if (key === 3) Game.minutes = Math.max(1, Math.min(20, v)); else if (key === 4) Game.botsA = Math.max(0, Math.min(Game.mode === 2 ? 25 : 49, v)); else if (key === 5) Game.botsB = Math.max(0, Math.min(25, v)); else if (key === 6) Game.skill = Math.max(1, Math.min(5, v)); else if (key === 7) Game.earn = v === 1; else if (key === 8) Game.wait = Math.max(0, Math.min(15, v));
+    else if (key === 1) Game.map = Math.max(0, Math.min(3, v)); else if (key === 2) Game.goal = Math.max(1, Math.min(100, v)); else if (key === 3) Game.minutes = Math.max(1, Math.min(20, v)); else if (key === 4) Game.botsA = Math.max(0, Math.min(Game.mode === 2 ? 25 : 49, v)); else if (key === 5) Game.botsB = Math.max(0, Math.min(25, v)); else if (key === 6) Game.skill = Math.max(1, Math.min(5, v)); else if (key === 7) Game.earn = v === 1; else if (key === 8) Game.wait = Math.max(0, Math.min(15, v));
     if (Game.phase === 3) Game.phase = 0;
   }
   /** 0 the waiting room, 1 start, 4 a fight just for show */
@@ -117,7 +117,7 @@ export class Fighter extends Simulated {
     if (!on) this.climb = false; const k = this.air ? 0.07 : 0.34;
     if (!on) { this.vx += (wx - this.vx) * k; this.vz += (wz - this.vz) * k; this.vy -= 0.4; if (this.vy < -16) this.vy = -16; }
     /* nobody blocks anybody, but nobody stands in anybody either */ if (!on) for (const o of Fighter.findAll()) { if (o.n === this.n || o.out > 0) continue; const dx = this.position.x - o.position.x; const dz = this.position.z - o.position.z; const d = dx * dx + dz * dz; if (d < 0.4 && Math.abs(this.position.y - o.position.y) < 1.6) { const l = Math.sqrt(d); const q = l < 0.02 ? 0 : (0.63 - l) / l * 2.6; this.vx += dx * q; this.vz += dz * q; } }
-    const was = this.position; const e = !this.air && !on && was.y > 1.08 && !this.bot ? this.edge() : Vec3.zero; const hit = cc.move(new Vec3(this.vx / 30 + e.x, this.vy / 30, this.vz / 30 + e.z));
+    const was = this.position; const e = !this.air && !on && was.y > 1.08 && (!this.bot || this.stuck > 4) ? this.edge() : Vec3.zero; const hit = cc.move(new Vec3(this.vx / 30 + e.x, this.vy / 30, this.vz / 30 + e.z));
     if (on) this.air = false; else if (cc.isGrounded && this.vy <= 0) { this.vy = -1; this.air = false; } else this.air = this.vy > 0 || !cc.isGrounded && this.vy < -2.4; if ((hit & 2) !== 0 && this.vy > 0) this.vy = 0;
     if (this.bot) { const dx = this.position.x - was.x; const dz = this.position.z - was.z; if (this.go > 1 && !on && dx * dx + dz * dz < 0.0009) this.stuck += 1; else if (this.stuck > 0) this.stuck -= 1; }
     if (this.position.y < -4) { cc.enabled = false; this.position = Game.place(this); cc.enabled = true; this.snap(); }
@@ -170,7 +170,7 @@ export class Fighter extends Simulated {
   crowd(o: Fighter): i32 { let c: i32 = 0; for (const f of Fighter.findAll()) if (f.bot && f.n !== this.n && f.foe === o.n && f.since < 20) c += 1; return c; }
   /** somewhere to go. Returns false when there is no way. */
   head(to: i32, fear: number): boolean { this.path = Grid.route(Grid.near(this.position.x, this.position.y - 0.98, this.position.z), to, new Vec3(this.fx, this.fy, this.fz), fear, this.n + Game.seed); return this.path.length > 0; }
-  any(): i32 { return Math.floor(Math.random() * (Grid.size - 0.01)); }
+  any(): i32 { const w: i32 = Math.floor(Math.random() * (Grid.good.length - 0.01)); return Grid.good[w]; }
   /** how much of the yard can be seen from a point */
   static open(k: i32): number { const e = new Vec3(Grid.px[k], Grid.py[k] + 1.1, Grid.pz[k]); let s = 0; let shut = 0; for (let i: i32 = 0; i < 8; i++) { const l = i % 2 === 0 ? 14 : 9.9; const w = Yard.way(e, e.add(new Vec3(Grid.wx(i) * l, 0, Grid.wz(i) * l))); s += w; if (w < 0.12) shut += 1; } return s + shut * 0.6; }
   roam(): void {
@@ -215,13 +215,13 @@ export class Fighter extends Simulated {
       if (Game.mode === 2 && this.wait === 0 && this.load === 0 && this.whim === 0) { const long2 = sight ? dist > 17 : this.kind === 1 && this.stay > 0; if (long2 !== (this.gun === 1) && (sight ? dist < 10 || dist > 19 : true) && this.held < 8) { this.swap(); this.whim = 90; } }
       if (this.kind === 3 && !sight && this.whim === 0 && Math.random() < 0.05) { /* no reason */ this.whim = 60; if (Math.random() < 0.5) hop = true; else this.want += 6.28; }
     }
-    if (this.stuck > 16) { this.stuck = 0; this.path.length = 0; this.stay = 0; hop = true; this.dodge = -this.dodge; }
+    if (this.stuck === 9) hop = true; if (this.stuck > 16) { this.stuck = 0; this.path.length = 0; this.stay = 0; hop = true; this.dodge = -this.dodge; }
     // ---- walk
     this.rise = false; let look = this.want; const n: i32 = this.path.length; this.run = false; this.low = false; const fight = sight && this.hide === 0 && (armed || !chamber); let rung = false;
     if (n > 0) {
       /* the furthest point on the way that a straight walk still reaches */ let i: i32 = n - 1; const px = Grid.px[this.path[i]]; const py = Grid.py[this.path[i]]; const pz = Grid.pz[this.path[i]]; const near = Math.abs(px - me.x) < 0.5 && Math.abs(pz - me.z) < 0.5;
       if (near && Math.abs(py - feet) < 0.75 && !this.climb) { this.path.pop(); i -= 1; } else if (!this.air && !this.climb && T % 4 === 0 && n > 2) for (let j: i32 = 3; j > 0; j--) { const q: i32 = n - 1 - j; if (q < 0) continue; const k: i32 = this.path[q]; if (Math.abs(Grid.py[k] - feet) < 0.2 && Math.abs(py - feet) < 0.2 && Grid.flat(me.x, feet, me.z, Grid.px[k], Grid.pz[k])) { while (this.path.length > q + 1) this.path.pop(); i = q; break; } }
-      if (i >= 0 && this.path.length > 0) { const k: i32 = this.path[i]; const dx = Grid.px[k] - me.x; const dz = Grid.pz[k] - me.z; const d = Math.max(0.01, Math.sqrt(dx * dx + dz * dz)); const up = Grid.py[k] - feet; this.tx = dx / d; this.tz = dz / d; this.go = 4.4; look = Math.atan2(dx, dz); if (up > 0.4 && up < 1.1 && d < 1.15 && !this.air && !this.climb) hop = true; this.rise = up > 1.2 || this.climb && up > -0.5; rung = up > 1.2 || this.climb; if (this.climb && up < -0.5) hop = true; if (!rung && d > 5 && up > -5) this.path.length = 0; if (this.since > 400 && !calm && this.path.length > 7 && this.kind !== 1 && !rung) { this.run = true; this.go = 7; } if (chamber && !armed && !sight && !rung && this.path.length > 3 && !calm) { this.run = true; this.go = 7; } if (calm) this.go = 1.6; if (this.path.length < 3 && up < -0.4) this.go = 3; }
+      if (i >= 0 && this.path.length > 0) { const k: i32 = this.path[i]; const dx = Grid.px[k] - me.x; const dz = Grid.pz[k] - me.z; const d = Math.max(0.01, Math.sqrt(dx * dx + dz * dz)); const up = Grid.py[k] - feet; this.tx = dx / d; this.tz = dz / d; this.go = 4.4; look = Math.atan2(dx, dz); if (T % 3 === 0 && !this.air && !this.climb && d < 1.7 && up < 1.1 && up > -0.5) { /* something knee high or waist high right in front of him: over it, or onto it */ const w = Grid.under(me.x + this.tx * 0.45, me.z + this.tz * 0.45, feet + 1.05) - feet; if (w > 0.6) hop = true; } this.rise = up > 1.2 || this.climb && up > -0.5; rung = up > 1.2 || this.climb; if (this.climb && up < -0.5) hop = true; if (!rung && d > 5 && up > -5) this.path.length = 0; if (this.since > 400 && !calm && this.path.length > 7 && this.kind !== 1 && !rung) { this.run = true; this.go = 7; } if (chamber && !armed && !sight && !rung && this.path.length > 3 && !calm) { this.run = true; this.go = 7; } if (calm) this.go = 1.6; if (this.path.length < 3 && up < -0.4) this.go = 3; }
     } else if (this.stay > 0 || this.hide > 0) { this.low = !sight; if (T % 70 === 0) { /* he looks where there is something to see */ let best = 0; for (let k: i32 = 0; k < 5; k++) { const a = Math.random() * 6.28; const e = this.eye(); const w = Yard.way(e, e.add(new Vec3(Math.sin(a) * 14, 0, Math.cos(a) * 14))); if (w > best) { best = w; this.gaze = a; } } } look = this.gaze; }
     if (fight && !rung && !calm) {
       /* from side to side, and closer or further as he likes it */ this.dodgeT -= 1; if (this.dodgeT <= 0) { this.dodgeT = 14 + Math.floor(Math.random() * 34); this.dodge = Math.random() < 0.5 ? -1 : Math.random() < 0.25 ? 0 : 1; }
