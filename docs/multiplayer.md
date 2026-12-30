@@ -28,6 +28,9 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 - **Prop Hunt:** `Shape` says how big each piece is, `PIECE` in `rounds.ts` which model it wears. `Thing` is furniture that is nobody. The match decides what a shot hits (`Fighter.guess`), so a page never knows which chair is a person. Small groups play in a part of the place (`Game.part`, `Grid.fence`), marked with tape.
 - **Patient Zero:** `Fighter.bit` is 1 for the first and 2 for the ones they make. They hear steps through walls and get up again after 6 seconds, 14 after fire. The houses have doors only in this mode (`Yard.hang`); the living can bar six of them.
 
+- **Hold the Night** (`Game.vigil`, `dusk`, `rise`, `crawl`): waves through eight windows of the Regal (`Yard.regal`). Whatever opens there is a `Block` with a tone: 4 boards, 5 a door with a price, 6 shutters, 7 the curtain; whatever is for sale is a `Stall`. The dead walk downhill on one shared map of distances (`Grid.spread`), so two dozen of them cost no more than one search. Going down leaves half a minute for another player to help (`Fighter.lie8`). Companions fight, but cannot pick anybody up. When every player is down, the night is over. `night.ts` draws all of it.
+- **Phones:** never compare a `pointerId` with a number. Safari counts fingers from below zero.
+
 ## Adding a map
 
 Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into `yard.ts`, a card into `PLACE` in `main.ts`, and a picture of 800 by 375 into `public/a/map/mp_<name>.webp`. Decks should end on whole metres from the middle, so that no point of the net lies exactly on an edge.
@@ -46,7 +49,7 @@ Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into 
 3. **Killstreaks, the rules panel, Capture the Flag.** Carrow Close, Strand's House, five kits with four new guns, five killstreaks, Toast as the flag. *Done.*
 4. **Last One Standing, Attack and Defend.** Site 1, Site 2 and Harrow Command with doors, guards, things to find and companions. *Done.*
 5. **Prop Hunt, Patient Zero.** Sixteen shapes, noises, decoys, wrong guesses that hurt; torches, fire bottles, doors to bar, a balance that finds its own middle. *Done.*
-6. **Hold the Night** in The Regal.
+6. **Hold the Night** in The Regal. Waves, boards, doors with a price, guns on the walls, the power and the curtain, a better gun in the projector room, the snack bar, picking each other up, something large every fifth wave, Grandad every tenth. *Done.*
 7. **Battle Royale** in The Valley, and Hand-me-down.
 
 ## Decided
@@ -57,7 +60,7 @@ Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into 
 - One in the Chamber: a blade kills in one hit. A quiet takedown from behind saves your bullet. Killing with a blade takes the other's bullet, if they had one unused, so you can hold more than one.
 - Capture the Flag: no companions. Toast runs with the flag when it is dropped.
 - Battle Royale: at most 50 people in all. Solo, pairs or quads. You point at the map to choose where you arrive, and see where friends point.
-- Hold the Night: there is always enough ammo.
+- Hold the Night: there is always enough ammo. Only other players can pick you up, companions cannot.
 - You play as your own story character, in team colours, with your own companions evened out to one level. They keep their names.
 - Voice starts without a helper server. A free one is added only if it proves necessary.
 - Feed Grandad, Geese, Stampede and the Grandad streak are cut.
