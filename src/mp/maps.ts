@@ -1,10 +1,11 @@
-import { Physics3D, Simulated, Vec3, defineEntity, type i32 } from '@purrnet/cheetah'; import { Posts } from './posts';
+import { Physics3D, Simulated, Vec3, defineEntity, type i32 } from '@purrnet/cheetah'; import { Posts } from './posts'; import { Vale } from './vdata';
 // The places, as the match knows them: boxes, ladders and one pipe to slide down. Everything else about a map is worked out from these, also where a bot can walk.
 /** 0 wall, 1 container, 2 side of an open one, 3 its roof, 4 barrier, 5 crate, 6 the ground, 7 deck, 8 step, 9 rail, 10 post, 11 pipe, 12 tank, 13 engine house, 14 sheet wall, 15 house wall, 16 floor upstairs, 17 roof, 18 bus or lorry, 19 hedge, 20 garden fence, 21 furniture, 22 car, 23 parapet, 24 statue, 25 stone rim, 26 kennel, 27 shed, 28 white wall */
 export class Block extends Simulated { kind: i32 = 0; lo = Vec3.zero; hi = Vec3.zero; long = false; /** which colour, where a kind comes in several */ tone: i32 = 0; /** stops people, not bullets */ thin = false; /** a door: its number plus one, open or not, and ticks until it falls shut */ gate: i32 = 0; ajar = false; shut: i32 = 0; /** whose key it needs (his side plus one), what it can still take, and who has put something nasty behind it */ lock: i32 = 0; hp: i32 = 0; trap: i32 = 0; }
 export const Wall = defineEntity({ block: Block, body: new Physics3D.Body({ type: 'static' }), box: new Physics3D.BoxCollider({ size: new Vec3(1, 1, 1) }) });
 /** a ladder: where its foot is, how high it goes, and which way you face on it */ export class Rung extends Simulated { at = Vec3.zero; top = 0; dx = 0; dz = 0; }
 /** something to slide down */ export class Slide extends Simulated { from = Vec3.zero; to = Vec3.zero; }
+/** something solid that never does anything: in the Valley there are a thousand of them, and what they are is only written down in the net */ export const Stone = defineEntity({ body: new Physics3D.Body({ type: 'static' }), box: new Physics3D.BoxCollider({ size: new Vec3(1, 1, 1) }) });
 export class Yard extends Simulated {
   /** which map, and how often one has been put up, so that a page knows when to draw again */ static map: i32 = -1; static built: i32 = 0; static tick: i32 = 0; static since: i32 = 0; /** where the two sides live, and where their flags stand */ static ax = 0; static az = 0; static bx = 0; static bz = 0; static fx = 0; static fz = 0; static gx = 0; static gz = 0; /** everything put up is put up twice: 1 turned half way round, 2 mirrored left to right */ static twin: i32 = 0; static tone: i32 = 0; /** half its width and depth, round -1.5, -4.5 */ static hx: i32 = 14; static hz: i32 = 14; /** in an outpost: where things may lie, where guards walk, and the places that matter */ static spots: i32[] = []; static beat: i32[] = []; static first: i32[] = []; static keys: i32[] = []; /** doorways of the houses that can have a door: x0 z0 x1 z1 */ static gaps: number[] = [];
   static put(kind: i32, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void { Yard.one(kind, x0, y0, z0, x1, y1, z1); if (Yard.twin === 1) Yard.one(kind, -x1, y0, -z1, -x0, y1, -z0); else if (Yard.twin === 2) Yard.one(kind, -x1, y0, z0, -x0, y1, z1); }
@@ -37,8 +38,15 @@ export class Yard extends Simulated {
   static ladder(x: number, y: number, z: number, top: number, dx: number, dz: number): void { Rung.spawn({ at: new Vec3(-1.5 + x, y, -4.5 + z), top, dx, dz }); if (Yard.twin === 1) Rung.spawn({ at: new Vec3(-1.5 - x, y, -4.5 - z), top, dx: -dx, dz: -dz }); else if (Yard.twin === 2) Rung.spawn({ at: new Vec3(-1.5 - x, y, -4.5 + z), top, dx: -dx, dz }); }
   static raise(map: i32): void {
     if (Yard.map === map) return;
-    for (const w of Block.findAll()) w.destroy(); for (const r of Rung.findAll()) r.destroy(); for (const s of Slide.findAll()) s.destroy();
-    Yard.spots.length = 0; Yard.beat.length = 0; Yard.first.length = 0; Yard.keys.length = 0; Yard.gaps.length = 0; Yard.map = map; Yard.built += 1; Yard.since = Yard.tick; Yard.twin = 0; Yard.tone = 0; if (map === 1) Yard.derrick(); else if (map === 2) Yard.close(); else if (map === 3) Yard.villa(); else if (map === 7) Yard.regal(); else if (map > 3) Yard.outpost(map); else Yard.lockup(); if (map < 4) Yard.hang(); Yard.twin = 0;
+    for (const w of Block.findAll()) w.destroy(); for (const w of Stone.findAll()) w.destroy(); for (const r of Rung.findAll()) r.destroy(); for (const s of Slide.findAll()) s.destroy();
+    Yard.spots.length = 0; Yard.beat.length = 0; Yard.first.length = 0; Yard.keys.length = 0; Yard.gaps.length = 0; Yard.map = map; Yard.built += 1; Yard.since = Yard.tick; Yard.twin = 0; Yard.tone = 0; if (map === 8) Yard.valley(); else if (map === 1) Yard.derrick(); else if (map === 2) Yard.close(); else if (map === 3) Yard.villa(); else if (map === 7) Yard.regal(); else if (map > 3) Yard.outpost(map); else Yard.lockup(); if (map < 4) Yard.hang(); Yard.twin = 0;
+  }
+  /** The Valley: the quarry, the station, Carrow and the drowned village, and the land between them */
+  static valley(): void {
+    Yard.hx = 220; Yard.hz = 136; Yard.homes(-4, 0, -4, 0, -4, 0, -4, 0);
+    for (let p: i32 = 0; p < Vale.boxs; p++) { const B = Vale.box(p); for (let i: i32 = 0; i + 6 < B.length; i += 7) { const a = B[i] / 100 - 1.5; const b = B[i + 1] / 100; const c = B[i + 2] / 100 - 4.5; const d = B[i + 3] / 100 - 1.5; const e = B[i + 4] / 100; const f = B[i + 5] / 100 - 4.5; Stone.spawn({ body: { position: new Vec3((a + d) * 0.5, (b + e) * 0.5, (c + f) * 0.5) }, box: { size: new Vec3(d - a, e - b, f - c) } }); } }
+    const L = Vale.ladder(0); for (let i: i32 = 0; i + 5 < L.length; i += 6) Rung.spawn({ at: new Vec3(L[i] / 100 - 1.5, L[i + 1] / 100, L[i + 2] / 100 - 4.5), top: L[i + 3] / 100, dx: L[i + 4] / 100, dz: L[i + 5] / 100 });
+    const S = Vale.lie(0); for (let i: i32 = 0; i < S.length; i++) Yard.spots.push(S[i]);
   }
   /** something that stays shut until somebody does something about it: 4 boards in a window, 5 a door with a price, 6 shutters and 7 a curtain that wait for the power */
   static keep(tone: i32, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void { const X = -1.5; const Z = -4.5; Yard.shuts += 1; Wall.spawn({ block: { kind: 34, lo: new Vec3(X + x0, y0, Z + z0), hi: new Vec3(X + x1, y1, Z + z1), long: x1 - x0 > z1 - z0, tone, gate: Yard.shuts, thin: tone === 4 }, body: { position: new Vec3(X + (x0 + x1) * 0.5, (y0 + y1) * 0.5, Z + (z0 + z1) * 0.5) }, box: { size: new Vec3(x1 - x0, y1 - y0, z1 - z0) } }); } static shuts: i32 = 0; /** what a door costs, by its number */ static price(g: i32): i32 { return g === 9 || g === 10 ? 75 : g === 11 || g === 12 ? 100 : 125; }
@@ -139,7 +147,7 @@ export class Yard extends Simulated {
   static clear(a: Vec3, b: Vec3): boolean { return Yard.way(a, b) > 0.985; }
   /** how much of the way from a to b is clear */
   static way(a: Vec3, b: Vec3): number {
-    const d = b.sub(a); let best = 1;
+    if (Grid.wide) return Grid.way(a, b); const d = b.sub(a); let best = 1;
     for (const w of Block.findAll()) {
       if (w.thin || w.ajar) continue; let t0 = 0; let t1 = best; let out = false; const p: Vec3 = w.lo; const q: Vec3 = w.hi;
       if (Math.abs(d.x) < 0.00001) { if (a.x < p.x || a.x > q.x) out = true; } else { const u = (p.x - a.x) / d.x; const v = (q.x - a.x) / d.x; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
@@ -158,15 +166,51 @@ export class Grid extends Simulated {
   static px: number[] = []; static py: number[] = []; static pz: number[] = []; /** eight ways out of every point: nothing, or the other point times four plus one, plus how (0 walk, 1 jump, 2 drop) */ static link: i32[] = [];
   /** every point that is not on the ground, and not just a crate */ static high: i32[] = []; /** every point somebody can really get to, and the ones of those on the ground */ static good: i32[] = []; static low: i32[] = []; /** ladders and slides */ static wayA: i32[] = []; static wayB: i32[] = []; static size: i32 = 0;
   /** the boxes again, sorted into squares of four metres, so that nobody has to look through all of them */ static bin: i32[] = []; static binAt: i32[] = []; static bw: i32 = 0; static bd: i32 = 0; static l0: number[] = []; static l1: number[] = []; static l2: number[] = []; static h0: number[] = []; static h1: number[] = []; static h2: number[] = [];
+  /** a place too big for a point every metre: then the net is worked out beforehand, with a point or more in every square of three metres, and all that is solid is in the lists here */ static wide = false; static side: i32 = 1; static thin: i32[] = [];
+  static vast(): void {
+    Grid.thin.length = 0; Grid.l0.length = 0; Grid.l1.length = 0; Grid.l2.length = 0; Grid.h0.length = 0; Grid.h1.length = 0; Grid.h2.length = 0; Grid.bin.length = 0; Grid.binAt.length = 0;
+    for (let p: i32 = 0; p < Vale.boxs; p++) { const B = Vale.box(p); for (let i: i32 = 0; i + 6 < B.length; i += 7) { Grid.l0.push(B[i] / 100 - 1.5); Grid.l1.push(B[i + 1] / 100); Grid.l2.push(B[i + 2] / 100 - 4.5); Grid.h0.push(B[i + 3] / 100 - 1.5); Grid.h1.push(B[i + 4] / 100); Grid.h2.push(B[i + 5] / 100 - 4.5); Grid.thin.push(B[i + 6] === 31 ? 1 : 0); } }
+    /* which of them stand in which square: counted first, then written down */ Grid.bw = Math.floor(Yard.hx / 2) + 3; Grid.bd = Math.floor(Yard.hz / 2) + 3; const many: i32[] = []; const m: i32 = Grid.bw * Grid.bd; for (let i: i32 = 0; i < m; i++) many.push(0); const n: i32 = Grid.l0.length;
+    for (let t: i32 = 0; t < 2; t++) {
+      if (t === 1) { let s: i32 = 0; for (let i: i32 = 0; i < m; i++) { Grid.binAt.push(s); s += many[i]; many[i] = 0; } Grid.binAt.push(s); for (let i: i32 = 0; i < s; i++) Grid.bin.push(0); }
+      for (let i: i32 = 0; i < n; i++) { const a0: i32 = Math.max(0, Math.floor((Grid.l0[i] - 0.5 - Grid.x0 + 4) / 4)); const a1: i32 = Math.min(Grid.bw - 1, Math.floor((Grid.h0[i] + 0.5 - Grid.x0 + 4) / 4)); const b0: i32 = Math.max(0, Math.floor((Grid.l2[i] - 0.5 - Grid.z0 + 4) / 4)); const b1: i32 = Math.min(Grid.bd - 1, Math.floor((Grid.h2[i] + 0.5 - Grid.z0 + 4) / 4)); for (let b: i32 = b0; b <= b1; b++) for (let a: i32 = a0; a <= a1; a++) { const q: i32 = b * Grid.bw + a; if (t === 1) Grid.bin[Grid.binAt[q] + many[q]] = i; many[q] += 1; } }
+    }
+    Grid.side = 3; Grid.w = 147; Grid.d = 91; for (let i: i32 = 0; i < Grid.w * Grid.d; i++) Grid.first.push(-1);
+    for (let p: i32 = 0; p < Vale.points; p++) { const P = Vale.point(p); for (let i: i32 = 0; i < P.length; i++) { const v: i32 = P[i]; const z: i32 = v % 2048; const u: i32 = Math.floor(v / 2048); const x: i32 = u % 2048; const h: i32 = Math.floor(u / 2048); const id: i32 = Grid.px.length; const X = Grid.x0 + x * 0.25 + 0.125; const Z = Grid.z0 + z * 0.25 + 0.125; Grid.px.push(X); Grid.py.push(h / 10 - 8); Grid.pz.push(Z); const c: i32 = Grid.spot(X, Z); Grid.next.push(Grid.first[c]); Grid.first[c] = id; for (let k: i32 = 0; k < 8; k++) Grid.link.push(0); } }
+    Grid.size = Grid.px.length; let at: i32 = 0; let left: i32 = -1; for (let p: i32 = 0; p < Vale.ways; p++) { const W = Vale.way(p); for (let i: i32 = 0; i < W.length; i++) { if (left < 0) { left = W[i]; if (left === 0) { at += 1; left = -1; } continue; } const to: i32 = at + W[i]; Grid.pair(at, to); left -= 1; if (left === 0) { at += 1; left = -1; } } }
+    for (const r of Rung.findAll()) { const a = Grid.near(r.at.x - r.dx * 0.6, r.at.y, r.at.z - r.dz * 0.6); const b = Grid.near(r.at.x + r.dx * 0.7, r.top, r.at.z + r.dz * 0.7); if (a >= 0 && b >= 0) { Grid.wayA.push(a); Grid.wayB.push(b); } }
+    Grid.flood();
+  }
+  static spot(x: number, z: number): i32 { const a: i32 = Math.floor((x - Grid.x0) / 3); const b: i32 = Math.floor((z - Grid.z0) / 3); return Math.max(0, Math.min(Grid.d - 1, b)) * Grid.w + Math.max(0, Math.min(Grid.w - 1, a)); }
+  static pair(a: i32, b: i32): void { for (let i: i32 = 0; i < 2; i++) { const u: i32 = i === 0 ? a : b; const v: i32 = i === 0 ? b : a; for (let k: i32 = 0; k < 8; k++) if (Grid.link[u * 8 + k] === 0) { Grid.link[u * 8 + k] = v * 4 + 1; break; } } }
+  /** how much of the way from a to b is clear, asking only the squares it goes through */
+  static way(a: Vec3, b: Vec3): number {
+    const d = b.sub(a); let best = 1; if (Grid.binAt.length === 0) return 1; let cx: i32 = Math.floor((a.x - Grid.x0 + 4) / 4); let cz: i32 = Math.floor((a.z - Grid.z0 + 4) / 4); const sx: i32 = d.x > 0 ? 1 : -1; const sz: i32 = d.z > 0 ? 1 : -1; const ax = Math.abs(d.x) < 0.00001 ? 1000 : 4 / Math.abs(d.x); const az = Math.abs(d.z) < 0.00001 ? 1000 : 4 / Math.abs(d.z);
+    let tx = Math.abs(d.x) < 0.00001 ? 1000 : ((cx + (sx > 0 ? 1 : 0)) * 4 - 4 + Grid.x0 - a.x) / d.x; let tz = Math.abs(d.z) < 0.00001 ? 1000 : ((cz + (sz > 0 ? 1 : 0)) * 4 - 4 + Grid.z0 - a.z) / d.z; let from = 0;
+    while (from < best && cx >= 0 && cz >= 0 && cx < Grid.bw && cz < Grid.bd) {
+      const q: i32 = cz * Grid.bw + cx; for (let j: i32 = Grid.binAt[q]; j < Grid.binAt[q + 1]; j++) { const i: i32 = Grid.bin[j]; if (Grid.thin[i] === 1) continue; const t = Grid.meets(i, a, d, best); if (t < best) best = t; }
+      if (tx < tz) { from = tx; tx += ax; cx += sx; } else { from = tz; tz += az; cz += sz; }
+    }
+    return best;
+  }
+  static meets(i: i32, a: Vec3, d: Vec3, best: number): number {
+    let t0 = 0; let t1 = best; if (Math.abs(d.x) < 0.00001) { if (a.x < Grid.l0[i] || a.x > Grid.h0[i]) return 1; } else { const u = (Grid.l0[i] - a.x) / d.x; const v = (Grid.h0[i] - a.x) / d.x; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); if (t0 > t1) return 1; }
+    if (Math.abs(d.z) < 0.00001) { if (a.z < Grid.l2[i] || a.z > Grid.h2[i]) return 1; } else { const u = (Grid.l2[i] - a.z) / d.z; const v = (Grid.h2[i] - a.z) / d.z; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); if (t0 > t1) return 1; }
+    if (Math.abs(d.y) < 0.00001) { if (a.y < Grid.l1[i] || a.y > Grid.h1[i]) return 1; } else { const u = (Grid.l1[i] - a.y) / d.y; const v = (Grid.h1[i] - a.y) / d.y; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+    return t0 < t1 ? t0 : 1;
+  }
+  /** a straight walk over open floor */
+  static walk(ax: number, ay: number, az: number, bx: number, bz: number): boolean { const l = Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)); const n: i32 = Math.ceil(l / 0.4); let y = ay; for (let i: i32 = 1; i <= n; i++) { const t = i / n; const x = ax + (bx - ax) * t; const z = az + (bz - az) * t; const h = Grid.under(x, z, y + 0.34); if (h < y - 0.35 || !Grid.room(x, z, h)) return false; y = h; } return true; }
   static sort(): void {
     Grid.bin.length = 0; Grid.binAt.length = 0; Grid.l0.length = 0; Grid.l1.length = 0; Grid.l2.length = 0; Grid.h0.length = 0; Grid.h1.length = 0; Grid.h2.length = 0; for (const w of Block.findAll()) { if (w.gate > 0) continue; Grid.l0.push(w.lo.x); Grid.l1.push(w.lo.y); Grid.l2.push(w.lo.z); Grid.h0.push(w.hi.x); Grid.h1.push(w.hi.y); Grid.h2.push(w.hi.z); }
     Grid.bw = Math.floor(Yard.hx / 2) + 3; Grid.bd = Math.floor(Yard.hz / 2) + 3; const n: i32 = Grid.l0.length; for (let b: i32 = 0; b < Grid.bd; b++) for (let a: i32 = 0; a < Grid.bw; a++) { Grid.binAt.push(Grid.bin.length); const x = Grid.x0 - 4 + a * 4; const z = Grid.z0 - 4 + b * 4; for (let i: i32 = 0; i < n; i++) if (Grid.h0[i] > x - 0.5 && Grid.l0[i] < x + 4.5 && Grid.h2[i] > z - 0.5 && Grid.l2[i] < z + 4.5) Grid.bin.push(i); } Grid.binAt.push(Grid.bin.length);
   }
   static square(x: number, z: number): i32 { const a: i32 = Math.floor((x - Grid.x0 + 4) / 4); const b: i32 = Math.floor((z - Grid.z0 + 4) / 4); return Math.max(0, Math.min(Grid.bd - 1, b)) * Grid.bw + Math.max(0, Math.min(Grid.bw - 1, a)); }
   /** the highest thing to stand on there that is no higher than y */ static under(x: number, z: number, y: number): number { let h = -9; if (Grid.binAt.length === 0) return h; const q: i32 = Grid.square(x, z); for (let j: i32 = Grid.binAt[q]; j < Grid.binAt[q + 1]; j++) { const i: i32 = Grid.bin[j]; const t = Grid.h1[i]; if (t <= y && t > h && x >= Grid.l0[i] && x <= Grid.h0[i] && z >= Grid.l2[i] && z <= Grid.h2[i]) h = t; } return h; }
+  /** the same, but never less than the ground */ static floor(x: number, z: number, y: number): number { const h = Grid.under(x, z, y); return h < -7 || !Grid.wide && h < 0 ? 0 : h; }
   /** room for a person */ static room(x: number, z: number, y: number): boolean { if (Grid.binAt.length === 0) return true; const q: i32 = Grid.square(x, z); for (let j: i32 = Grid.binAt[q]; j < Grid.binAt[q + 1]; j++) { const i: i32 = Grid.bin[j]; if (Grid.h1[i] > y + 0.33 && Grid.l1[i] < y + 1.78) { const dx = x - Math.max(Grid.l0[i], Math.min(Grid.h0[i], x)); const dz = z - Math.max(Grid.l2[i], Math.min(Grid.h2[i], z)); if (dx * dx + dz * dz < 0.109) return false; } } return true; }
   static make(): void {
-    Grid.built = Yard.built; Grid.w = Yard.hx * 2; Grid.d = Yard.hz * 2; Grid.x0 = -1.5 - Yard.hx; Grid.z0 = -4.5 - Yard.hz; Grid.first.length = 0; Grid.next.length = 0; Grid.px.length = 0; Grid.py.length = 0; Grid.pz.length = 0; Grid.link.length = 0; Grid.wayA.length = 0; Grid.wayB.length = 0; Grid.high.length = 0; Grid.bars.length = 0; Grid.sort();
+    Grid.built = Yard.built; Grid.w = Yard.hx * 2; Grid.d = Yard.hz * 2; Grid.x0 = -1.5 - Yard.hx; Grid.z0 = -4.5 - Yard.hz; Grid.first.length = 0; Grid.next.length = 0; Grid.px.length = 0; Grid.py.length = 0; Grid.pz.length = 0; Grid.link.length = 0; Grid.wayA.length = 0; Grid.wayB.length = 0; Grid.high.length = 0; Grid.bars.length = 0; Grid.wide = Yard.map === 8; if (Grid.wide) { Grid.vast(); return; } Grid.side = 1; Grid.sort();
     for (let c: i32 = 0; c < Grid.w * Grid.d; c++) {
       const x = Grid.x0 + c % Grid.w + 0.5; const z = Grid.z0 + Math.floor(c / Grid.w) + 0.5; Grid.first.push(-1); let y = 30; let last: i32 = -1;
       for (let k: i32 = 0; k < 6; k++) { const h = Grid.under(x, z, y); if (h < -0.5) break; y = h - 0.4; if (!Grid.room(x, z, h)) continue; const id: i32 = Grid.px.length; Grid.px.push(x); Grid.py.push(h); Grid.pz.push(z); Grid.next.push(-1); if (last < 0) Grid.first[c] = id; else Grid.next[last] = id; last = id; }
@@ -223,13 +267,15 @@ export class Grid extends Simulated {
   }
   /** the point nearest to a place, on that floor */
   static near(x: number, y: number, z: number): i32 {
+    if (Grid.wide) { const cx: i32 = Math.floor((x - Grid.x0) / 3); const cz: i32 = Math.floor((z - Grid.z0) / 3); let best: i32 = -1; let far = 99; let any: i32 = -1; let most = 99; for (let j: i32 = -2; j <= 2; j++) for (let i: i32 = -2; i <= 2; i++) { const a = cx + i; const b = cz + j; if (a < 0 || b < 0 || a >= Grid.w || b >= Grid.d) continue; let k: i32 = Grid.first[b * Grid.w + a]; while (k >= 0) { const e = Math.abs(Grid.py[k] - y) * 3 + Math.abs(Grid.px[k] - x) + Math.abs(Grid.pz[k] - z); if (e < most) { most = e; any = k; } /* not one behind a wall, if there is another */ if (e < far && e < 7 && (e < 0.6 || Grid.walk(Grid.px[k], Grid.py[k], Grid.pz[k], x, z))) { far = e; best = k; } k = Grid.next[k]; } } return best >= 0 ? best : any; }
     const cx: i32 = Math.floor(x - Grid.x0); const cz: i32 = Math.floor(z - Grid.z0); let best: i32 = -1; let far = 99;
     for (let r: i32 = 0; r < 3; r++) { for (let j: i32 = -r; j <= r; j++) for (let i: i32 = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const a = cx + i; const b = cz + j; if (a < 0 || b < 0 || a >= Grid.w || b >= Grid.d) continue; let k: i32 = Grid.first[b * Grid.w + a]; while (k >= 0) { const e = Math.abs(Grid.py[k] - y) * 3 + Math.abs(Grid.px[k] - x) + Math.abs(Grid.pz[k] - z); if (e < far) { far = e; best = k; } k = Grid.next[k]; } } if (best >= 0 && far < 3) return best; }
     return best;
   }
-  /** can he stand here, on this floor? */ static on(x: number, y: number, z: number): boolean { const cx: i32 = Math.floor(x - Grid.x0); const cz: i32 = Math.floor(z - Grid.z0); if (cx < 0 || cz < 0 || cx >= Grid.w || cz >= Grid.d) return false; let k: i32 = Grid.first[cz * Grid.w + cx]; while (k >= 0) { if (Math.abs(Grid.py[k] - y) < 0.5) return true; k = Grid.next[k]; } return false; }
+  /** can he stand here, on this floor? */ static on(x: number, y: number, z: number): boolean { if (Grid.wide) { const h = Grid.under(x, z, y + 0.5); return h > y - 0.5 && Grid.room(x, z, h); } const cx: i32 = Math.floor(x - Grid.x0); const cz: i32 = Math.floor(z - Grid.z0); if (cx < 0 || cz < 0 || cx >= Grid.w || cz >= Grid.d) return false; let k: i32 = Grid.first[cz * Grid.w + cx]; while (k >= 0) { if (Math.abs(Grid.py[k] - y) < 0.5) return true; k = Grid.next[k]; } return false; }
   /** a straight walk from one place to another without leaving the floor */
   static flat(ax: number, ay: number, az: number, bx: number, bz: number): boolean {
+    if (Grid.wide) return Grid.walk(ax, Math.max(-9, Grid.under(ax, az, ay + 0.4)), az, bx, bz);
     let u: i32 = Grid.near(ax, ay, az); if (u < 0) return false; const l = Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)); const n: i32 = Math.ceil(l / 0.3);
     for (let i: i32 = 1; i <= n; i++) { const t = i / n; const cx: i32 = Math.floor(ax + (bx - ax) * t - Grid.x0); const cz: i32 = Math.floor(az + (bz - az) * t - Grid.z0); const ux: i32 = Math.floor(Grid.px[u] - Grid.x0); const uz: i32 = Math.floor(Grid.pz[u] - Grid.z0); const dx: i32 = cx - ux; const dz: i32 = cz - uz; if (dx === 0 && dz === 0) continue; if (Math.abs(dx) > 1 || Math.abs(dz) > 1) return false; let k: i32 = -1; for (let q: i32 = 0; q < 8; q++) if (Grid.wx(q) === dx && Grid.wz(q) === dz) k = q; const w: i32 = Grid.link[u * 8 + k]; if (w % 4 !== 1) return false; u = Math.floor((w - 1) / 4); }
     return true;
@@ -237,17 +283,17 @@ export class Grid extends Simulated {
   /** the way from one point to another, last point first. Places near `shun` cost more, and every walker has lanes of his own he likes better. */
   static route(from: i32, to: i32, shun: Vec3, fear: number, taste: i32): i32[] {
     const out: i32[] = []; if (from < 0 || to < 0 || from === to) return out; const cost: number[] = []; const came: i32[] = []; for (let i: i32 = 0; i < Grid.size; i++) { cost.push(1000000); came.push(-1); }
-    /* a heap of points, the most promising one on top */ const heap: i32[] = [from]; const rank: number[] = [0]; cost[from] = 0; const gx = Grid.px[to]; const gy = Grid.py[to]; const gz = Grid.pz[to]; let found = false; let left: i32 = 6000;
+    /* a heap of points, the most promising one on top */ const heap: i32[] = [from]; const rank: number[] = [0]; cost[from] = 0; const gx = Grid.px[to]; const gy = Grid.py[to]; const gz = Grid.pz[to]; let found = false; let left: i32 = Grid.wide ? 14000 : 6000;
     while (heap.length > 0 && left > 0) {
       left -= 1; const u: i32 = heap[0]; const ru = rank[0]; const e: i32 = heap[heap.length - 1]; const re = rank[rank.length - 1]; heap.pop(); rank.pop(); const n: i32 = heap.length;
       if (n > 0) { let i: i32 = 0; while (true) { let c: i32 = i * 2 + 1; if (c >= n) break; if (c + 1 < n && rank[c + 1] < rank[c]) c += 1; if (rank[c] >= re) break; heap[i] = heap[c]; rank[i] = rank[c]; i = c; } heap[i] = e; rank[i] = re; }
       if (u === to) { found = true; break; } const hu = (Math.abs(Grid.px[u] - gx) + Math.abs(Grid.pz[u] - gz)) * 0.72 + Math.abs(Grid.py[u] - gy); if (ru > cost[u] + hu + 0.01) continue;
       for (let k: i32 = 0; k < 8 + Grid.wayA.length; k++) {
-        let v: i32 = -1; let c = 1; if (k < 8) { const l: i32 = Grid.link[u * 8 + k]; if (l === 0) continue; v = Math.floor(l / 4); const how: i32 = l % 4; c = k % 2 === 0 ? 1 : 1.414; if (how === 2) { c = 2.6; v = Math.floor((l - 2) / 4); } else if (how === 3) { c = 1.8; v = Math.floor((l - 3) / 4); } else if (how === 0) { c = 1; v = Math.floor(l / 4); } else v = Math.floor((l - 1) / 4); } else { if (Grid.wayA[k - 8] !== u) continue; v = Grid.wayB[k - 8]; c = 4; }
+        let v: i32 = -1; let c = 1; if (k < 8) { const l: i32 = Grid.link[u * 8 + k]; if (l === 0) continue; v = Math.floor(l / 4); const how: i32 = l % 4; c = k % 2 === 0 ? 1 : 1.414; if (how === 2) { c = 2.6; v = Math.floor((l - 2) / 4); } else if (how === 3) { c = 1.8; v = Math.floor((l - 3) / 4); } else if (how === 0) { c = 1; v = Math.floor(l / 4); } else v = Math.floor((l - 1) / 4); if (Grid.wide) { const ex = Grid.px[v] - Grid.px[u]; const ez = Grid.pz[v] - Grid.pz[u]; c = Math.sqrt(ex * ex + ez * ez); } } else { if (Grid.wayA[k - 8] !== u) continue; v = Grid.wayB[k - 8]; c = 4; }
         if (Grid.fenced && !Grid.within(v) || Grid.bars.length > 0 && Grid.bars[v] === 1 || Grid.indoors && Grid.out(v)) continue; const la: i32 = Math.floor(Grid.px[v] / 5 + 50); const lb: i32 = Math.floor(Grid.pz[v] / 5 + 50); const lane: i32 = (la * 7 + lb * 13 + taste * 31) % 11; c *= 1 + lane * 0.07; if (fear > 0) { const dx = Grid.px[v] - shun.x; const dz = Grid.pz[v] - shun.z; const q = Math.sqrt(dx * dx + dz * dz); if (q < 11) c += fear * (11 - q) * 0.25; }
         const g = cost[u] + c; if (g < cost[v] - 0.001) { cost[v] = g; came[v] = u; const f = g + (Math.abs(Grid.px[v] - gx) + Math.abs(Grid.pz[v] - gz)) * 0.72 + Math.abs(Grid.py[v] - gy); heap.push(v); rank.push(f); let i: i32 = heap.length - 1; while (i > 0) { const q: i32 = Math.floor((i - 1) / 2); if (rank[q] <= f) break; heap[i] = heap[q]; rank[i] = rank[q]; i = q; } heap[i] = v; rank[i] = f; }
       }
     }
-    if (found) { let at: i32 = to; while (at >= 0 && at !== from && out.length < 160) { out.push(at); at = came[at]; } } return out;
+    if (found) { let at: i32 = to; while (at >= 0 && at !== from && out.length < 420) { out.push(at); at = came[at]; } } return out;
   }
 }

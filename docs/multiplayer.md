@@ -30,6 +30,10 @@ The approved plan, in short. Multiplayer is a page of its own (`mp.html`, `src/m
 
 - **Hold the Night** (`Game.vigil`, `dusk`, `rise`, `crawl`): waves through eight windows of the Regal (`Yard.regal`). Whatever opens there is a `Block` with a tone: 4 boards, 5 a door with a price, 6 shutters, 7 the curtain; whatever is for sale is a `Stall`. The dead walk downhill on one shared map of distances (`Grid.spread`), so two dozen of them cost no more than one search. Going down leaves half a minute for another player to help (`Fighter.lie8`). Companions fight, but cannot pick anybody up. When every player is down, the night is over. `night.ts` draws all of it.
 - **Phones:** never compare a `pointerId` with a number. Safari counts fingers from below zero.
+- **The Valley** (`vale.ts`, map 8) is four areas of the story side by side: the quarry, the station, Carrow and the drowned village, 440 by 272 m. `buildSite(site, extra, true)` puts one place next to the others (`land.cell` says where, and which part of it is drawn), and `vale.ts` adds the roads, two farms, the railway line, ladders, graveyards and a deck on the chapel tower. The match does not build it: `tools/pipeline/vale.cjs` turns the measured place into numbers (`vdata.ts`): a thousand solid boxes, the pit and its ramps, the hills, where things may lie, and a net of about 9,700 points for bots, checked line by line. After changing the place: call `buildValley()` on a page, save `facts` (with `open`, `perch`, `LADDERS`, `DECK`) as JSON, and run `node tools/pipeline/vale.cjs vale.json src/mp/vdata.ts`.
+- A place this big has its own rules in `Grid` (`Grid.wide`): solid things are only in lists, sorted by squares of four metres, and `Yard.way` asks no more than the squares a line goes through. On the page `nearby` and `thinOut` do the same for the camera and for what is drawn, and people further off than 96 m are not drawn at all.
+- **Battle Royale** (`Game.arrive`, `land`, `royale`, `Fighter.trek`; the fire in `ring.ts`; what you see of it in `royal.ts`): stage 1 everybody points at the map, 2 they arrive, 3 it is on. Groups are teams from 10 up, as in Last One Standing. Whoever has a friend on his feet goes down first and can be picked up; the dead can be dug up once at one of the four graveyards (`Game.graves` and `GRAVES` in `vale.ts` must agree). Companions that belong to nobody wait in three places. Bots more than 130 m from every person think half as often, and hurt each other less, so that somebody is left to meet.
+- **Hand-me-down** (`Game.hand`, `Fighter.handOn`): eight weapons, from the automatic down to a frozen fish. `Game.goal` is how many kills each of them takes.
 
 ## Adding a map
 
@@ -50,7 +54,7 @@ Boxes, ladders and slides go into `maps.ts` (`Yard.raise`), their surfaces into 
 4. **Last One Standing, Attack and Defend.** Site 1, Site 2 and Harrow Command with doors, guards, things to find and companions. *Done.*
 5. **Prop Hunt, Patient Zero.** Sixteen shapes, noises, decoys, wrong guesses that hurt; torches, fire bottles, doors to bar, a balance that finds its own middle. *Done.*
 6. **Hold the Night** in The Regal. Waves, boards, doors with a price, guns on the walls, the power and the curtain, a better gun in the projector room, the snack bar, picking each other up, something large every fifth wave, Grandad every tenth. *Done.*
-7. **Battle Royale** in The Valley, and Hand-me-down.
+7. **Battle Royale** in The Valley, and Hand-me-down. Done.
 
 ## Decided
 
