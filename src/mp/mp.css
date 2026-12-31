@@ -22,9 +22,6 @@
 @media (max-width:640px){.kits{grid-template-columns:1fr 1fr}#lobby{grid-template-columns:1fr;align-items:start}.su,.tb{grid-template-columns:1fr}}
 
 /* what you see when the gun is up */
-#mSight{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}#mSight svg{width:26vh;height:26vh;filter:drop-shadow(0 0 3px rgba(255,60,30,.55))}#mSight .rd{width:7px;height:7px;border-radius:50%;background:#ff3420;box-shadow:0 0 7px 2px rgba(255,60,30,.6)}
-#mSight.scope,#mSight.short{background:radial-gradient(circle at 50% 50%,transparent 0 39vh,rgba(0,0,0,.35) 42.5vh,rgba(0,0,0,.9) 45vh,#020202 46vh)}#mSight.short{background:radial-gradient(circle at 50% 50%,transparent 0 42vh,rgba(0,0,0,.55) 45vh,rgba(4,4,4,.96) 47vh)}#mSight.scope svg,#mSight.short svg{width:92vh;height:92vh;filter:none}#mSight b{position:absolute;left:calc(50% - 56vh);top:9vh;font-size:20px;color:#e9dfcc;opacity:.8}
-.sighted #cross:not(.hit){opacity:0!important}
 .glint{position:absolute;left:0;top:0;width:0;height:0}.glint::before,.glint::after{content:'';position:absolute;left:-44px;top:-2px;width:88px;height:4px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,246,214,.75) 35%,transparent)}.glint::after{transform:rotate(90deg);box-shadow:0 0 20px 9px rgba(255,248,220,.45)}
 .pick button small{display:block;font-size:13px;opacity:.75;line-height:1}.pick button:disabled{opacity:.5}
 
