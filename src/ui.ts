@@ -1,6 +1,6 @@
 import { play, setVol, speak, shush } from './audio'; import { inp } from './input'; import { Q } from './core'; import { me } from './me';
 export const $ = (s: string) => document.querySelector(s) as HTMLElement;
-export const opts = { subs: true, lefty: false, sens: 1, easyLock: false, hackPause: false, gore: true, shake: true, flash: true, vol: .9, mus: .6, sfx: 1, zoom: 1, ink: true, crane: true, sight: 'auto' as 'auto' | 'off', assist: true, fps: false, quality: 'auto' as 'auto' | 'low' | 'high', diff: 'normal' as 'easy' | 'normal' | 'hard' };
+export const opts = { killcam: true, subs: true, lefty: false, sens: 1, easyLock: false, hackPause: false, gore: true, shake: true, flash: true, vol: .9, mus: .6, sfx: 1, zoom: 1, ink: true, crane: true, sight: 'auto' as 'auto' | 'off', assist: true, fps: false, quality: 'auto' as 'auto' | 'low' | 'high', diff: 'normal' as 'easy' | 'normal' | 'hard' };
 /** notice: how fast guards spot you. range: how far they see. aim: chance to hit. hits: what you can take. react: pause before the first shot */
 export const DIFF = { easy: { notice: .4, range: .7, aim: .4, hits: 7, react: 2.2 }, normal: { notice: .62, range: .82, aim: .62, hits: 5, react: 1.5 }, hard: { notice: 1, range: 1, aim: 1, hits: 3, react: .75 } }; export const diff = () => DIFF[opts.diff] ?? DIFF.normal;
 export function loadOpts() { try { Object.assign(opts, JSON.parse(localStorage.getItem('az-opts') || '{}')); } catch { } applyOpts(); }
