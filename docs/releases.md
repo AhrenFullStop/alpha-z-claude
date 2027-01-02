@@ -10,7 +10,7 @@
 3. At the same time it runs the tests the change needs, side by side. `tests/needs.mjs` works out which: it follows the imports of both pages, and looks where a changed file is used. What it cannot place needs everything.
 4. When all of them have passed, `main` moves forward to the same commit and is published. If one fails, the game stays as it is.
 
-A newer push to `next` stops the tests of the older one. `built-online` opens a real room at purrnet.dev and sends a friend into it; if that service has a bad day there is a warning, but the release goes on.
+A newer push to `next` stops the tests of the older one. `built-online` opens a real room at purrnet.dev and sends a friend into it; when no room opens although purrnet.dev is there, nothing is released. Only when that service itself is away is it just a warning.
 
 **The preview keeps to itself.** It takes a copy of the save the first time, and then has its own (`next:` in front of every name, see `vite.config.ts`); its offline cache has its own shelves too (`tools/sw.js`). To play together, everybody has to be on the same link.
 
