@@ -31,6 +31,7 @@ export async function boot(canvas: HTMLCanvasElement) {
   app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW); app.setCanvasResolution(pc.RESOLUTION_AUTO);
   pc.basisInitialize({ glueUrl: base + 'basis/basis.wasm.js', wasmUrl: base + 'basis/basis.wasm.wasm', fallbackUrl: base + 'basis/basis.js', lazyInit: false } as any);
   setRes(); window.addEventListener('resize', () => { app.resizeCanvas(); });
+  /* for tests on machines without a graphics card: everything runs, but hardly anything is drawn */ if (/[?&]lean\b/.test(location.search)) { app.autoRender = false; setInterval(() => { app.renderNextFrame = true; }, 1500); }
   return app;
 }
 export function setRes() { const cap = Q.q === 'high' ? Q.touch ? 1.85 : 2 : 1.25; device.maxPixelRatio = Math.min(window.devicePixelRatio, cap); app?.resizeCanvas(); }
