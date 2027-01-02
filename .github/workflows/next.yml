@@ -45,9 +45,10 @@ jobs:
         with: { browser: "yes" }
       - run: node tests/run.mjs mp
   built:
-    name: Built game
+    name: "Built game, ${{ matrix.n }}"
     needs: needs
     if: needs.needs.outputs.built == 'true'
+    strategy: { fail-fast: false, matrix: { n: [built-story, built-royale, built-mp] } }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -55,7 +56,7 @@ jobs:
       - uses: ./.github/actions/game
         with: { browser: "yes" }
       - run: npm run build
-      - run: node tests/run.mjs built
+      - run: node tests/run.mjs built ${{ matrix.n }}
   release:
     name: Release
     needs: [needs, story, mp, built]
