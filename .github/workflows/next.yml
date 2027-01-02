@@ -62,7 +62,7 @@ jobs:
     name: "Built game, ${{ matrix.n }}"
     needs: needs
     if: needs.needs.outputs.built == 'true'
-    strategy: { fail-fast: false, matrix: { n: [built-story, built-royale, built-mp, built-online, built-graphics] } }
+    strategy: { fail-fast: false, matrix: { n: [built-story, built-royale, built-mp, built-online, built-graphics, built-graphics-mp] } }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
