@@ -3,7 +3,7 @@ on: { push: { branches: [claude/measure-safari] } }
 permissions: { contents: read }
 jobs:
   where:
-    strategy: { fail-fast: false, matrix: { e: [webkit, chromium] } }
+    strategy: { fail-fast: false, matrix: { e: [webkit] } }
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
