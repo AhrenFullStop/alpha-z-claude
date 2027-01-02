@@ -1,4 +1,4 @@
-// Runs tests and judges them. Starts the servers they need, stops them again, and gives a failed test one more try by itself.
+// Runs tests and judges them. (`mp iphone` wants Safari's engine: npx playwright install webkit) Starts the servers they need, stops them again, and gives a failed test one more try by itself.
 //   node tests/run.mjs story 1 2        story tests, side by side (all of them without numbers, two at a time)
 //   node tests/run.mjs mp               two players, bad line included, and one whole match
 //   node tests/run.mjs built            the built game in dist/ (or only built-story, built-royale, built-mp, built-online)
@@ -13,8 +13,10 @@ const TESTS = {
   'two-land': { f: 'mp/two-land.cjs', s: 110, ok: has(/join true/, /pointing true/, /HUMAN.*HUMAN/) },
   'two-mark': { f: 'mp/two-mark.cjs', s: 120, ok: t => has(/join true/, /pointing true/, /landed true/, /taken back 0,0/)(t) || (m => !m || m.slice(1).map(Number).some(v => !(v < 6)) ? 'the partners did not go to the mark' : '')(t.match(/after \[ ([\d.]+), ([\d.]+) \]/)) },
   talk: { f: 'mp/talk.cjs', s: 200, ok: t => has(/join true/, /heard true/, /safer way begins true/, /safer way ends true/)(t) || (+(t.match(/seen by the other ([\d.]+)/)?.[1] ?? 0) > 2 ? '' : 'nobody saw him walk') },
+  iphone: { f: 'mp/iphone.cjs', s: 300, ok: has(/started .*"webgl":true/, /fingers work true errors 0/) },
   match: { f: 'mp/match.cjs', s: 240, ok: t => has(/^ended \d/m)(t) || (/^! /m.test(t) ? 'an error on the page' : '') },
   'built-doors': { f: 'built-doors.cjs', s: 250, ok: has(/title/, /lobby/, /errors \[\] bad \[\]/) },
+  'built-graphics': { f: 'built-graphics.cjs', s: 300, ok: has(/draws the older way true/, /multiplayer too true/) },
   'built-story': { f: 'built-story.cjs', s: 300, ok: has(/errors \[\] bad \[\]/, /lost false/) },
   'built-royale': { f: 'built-royale.cjs', s: 300, ok: has(/errors 0/, /\d+ ?alive/) },
   'built-online': { f: 'built-online.cjs', s: 480, ok: t => has(/room says (.+\||\|play\|)/)(t) || (/^! /m.test(t) ? 'an error on the page' : '') },

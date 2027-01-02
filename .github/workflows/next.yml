@@ -44,11 +44,25 @@ jobs:
       - uses: ./.github/actions/game
         with: { browser: "yes" }
       - run: node tests/run.mjs mp
+  iphone:
+    name: iPhone
+    needs: needs
+    if: needs.needs.outputs.mp == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/game
+        with: { browser: "yes" }
+      # the engine every browser on an iPhone has
+      - run: npx playwright install --with-deps webkit
+        working-directory: tests
+      - run: node tests/run.mjs mp iphone
   built:
     name: "Built game, ${{ matrix.n }}"
     needs: needs
     if: needs.needs.outputs.built == 'true'
-    strategy: { fail-fast: false, matrix: { n: [built-story, built-royale, built-mp, built-online] } }
+    strategy: { fail-fast: false, matrix: { n: [built-story, built-royale, built-mp, built-online, built-graphics] } }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -59,7 +73,7 @@ jobs:
       - run: node tests/run.mjs built ${{ matrix.n }}
   release:
     name: Release
-    needs: [needs, story, mp, built]
+    needs: [needs, story, mp, iphone, built]
     if: "!cancelled() && needs.needs.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')"
     runs-on: ubuntu-latest
     permissions: { contents: write, actions: write }
