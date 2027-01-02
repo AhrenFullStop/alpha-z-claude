@@ -160,6 +160,8 @@ export class Yard extends Simulated {
     return best;
   }
 }
+/** What changes about the ways while a match runs. Never in Grid itself: whatever is written there makes every phone copy the whole map, once for each time it works a moment out. */
+export class Tide extends Simulated { /** only inside the house: the living do not climb out of windows */ static indoors = false; static flow: i32[] = []; static queue: i32[] = []; }
 /** Where a bot can walk: a net of points a metre apart, on every floor there is. Each point knows its neighbours, and whether getting there takes a step, a jump or a drop. */
 export class Grid extends Simulated {
   static built: i32 = -1; static w: i32 = 0; static d: i32 = 0; static x0 = 0; static z0 = 0; /** the first point of each cell, and from there the next one up */ static first: i32[] = []; static next: i32[] = [];
@@ -240,12 +242,12 @@ export class Grid extends Simulated {
     Grid.tie(a, n); Grid.tie(n, n + 1); Grid.tie(n + 1, n + 2); Grid.tie(n + 2, c);
   }
   static tie(a: i32, b: i32): void { for (let i: i32 = 0; i < 2; i++) { const u: i32 = i === 0 ? a : b; const v: i32 = i === 0 ? b : a; for (let k: i32 = 0; k < 8; k++) if (Grid.link[u * 8 + k] === 0) { Grid.link[u * 8 + k] = v * 4; break; } } }
-  /** points nobody gets through just now, because a door is shut there */ static bars: i32[] = []; /** only inside the house: the living do not climb out of windows */ static indoors = false; static out(k: i32): boolean { return Grid.px[k] < -28.5 || Grid.px[k] > 25.5 || Grid.pz[k] < -24.5 || Grid.pz[k] > 16.5; }
+  /** points nobody gets through just now, because a door is shut there */ static bars: i32[] = []; /** only inside the house: the living do not climb out of windows */ static out(k: i32): boolean { return Grid.px[k] < -28.5 || Grid.px[k] > 25.5 || Grid.pz[k] < -24.5 || Grid.pz[k] > 16.5; }
   static shut(): void { Grid.bars.length = 0; for (let i: i32 = 0; i < Grid.size; i++) Grid.bars.push(0); for (const b of Block.findAll()) if (b.gate > 0 && b.tone > 4 && b.lock > 0) for (let i: i32 = 0; i < Grid.size; i++) if (Grid.py[i] < b.hi.y - 0.2 && Grid.px[i] > b.lo.x - 0.55 && Grid.px[i] < b.hi.x + 0.55 && Grid.pz[i] > b.lo.z - 0.55 && Grid.pz[i] < b.hi.z + 0.55) Grid.bars[i] = 1; }
-  /** how far every point is from the nearest of the living: the dead only have to walk downhill. Inside first, then out through the windows that lead there. */ static flow: i32[] = []; static queue: i32[] = [];
+  /** how far every point is from the nearest of the living: the dead only have to walk downhill. Inside first, then out through the windows that lead there. */
   static spread(starts: i32[]): void {
-    if (Grid.flow.length !== Grid.size) { Grid.flow.length = 0; for (let i: i32 = 0; i < Grid.size; i++) Grid.flow.push(-1); } else for (let i: i32 = 0; i < Grid.size; i++) Grid.flow[i] = -1; Grid.queue.length = 0; for (let i: i32 = 0; i < starts.length; i++) if (starts[i] >= 0) { Grid.flow[starts[i]] = 0; Grid.queue.push(starts[i]); }
-    for (let q: i32 = 0; q < Grid.queue.length; q++) { const u: i32 = Grid.queue[q]; const d: i32 = Grid.flow[u] + 1; for (let j: i32 = 0; j < 8; j++) { const k: i32 = j < 4 ? j * 2 : j * 2 - 7; const l: i32 = Grid.link[u * 8 + k]; if (l === 0) continue; const how: i32 = l % 4; const v: i32 = Math.floor((l - how) / 4); if (Grid.flow[v] >= 0 || how === 3 && Grid.py[u] - Grid.py[v] > 1.02 || Grid.bars.length > 0 && Grid.bars[v] === 1) continue; Grid.flow[v] = d; Grid.queue.push(v); } }
+    if (Tide.flow.length !== Grid.size) { Tide.flow.length = 0; for (let i: i32 = 0; i < Grid.size; i++) Tide.flow.push(-1); } else for (let i: i32 = 0; i < Grid.size; i++) Tide.flow[i] = -1; Tide.queue.length = 0; for (let i: i32 = 0; i < starts.length; i++) if (starts[i] >= 0) { Tide.flow[starts[i]] = 0; Tide.queue.push(starts[i]); }
+    for (let q: i32 = 0; q < Tide.queue.length; q++) { const u: i32 = Tide.queue[q]; const d: i32 = Tide.flow[u] + 1; for (let j: i32 = 0; j < 8; j++) { const k: i32 = j < 4 ? j * 2 : j * 2 - 7; const l: i32 = Grid.link[u * 8 + k]; if (l === 0) continue; const how: i32 = l % 4; const v: i32 = Math.floor((l - how) / 4); if (Tide.flow[v] >= 0 || how === 3 && Grid.py[u] - Grid.py[v] > 1.02 || Grid.bars.length > 0 && Grid.bars[v] === 1) continue; Tide.flow[v] = d; Tide.queue.push(v); } }
   }
   /** only a part of the place is open: its corners, or nothing at all */ static fenced = false; static fx0 = 0; static fz0 = 0; static fx1 = 0; static fz1 = 0;
   static within(k: i32): boolean { return !Grid.fenced || Grid.px[k] > Grid.fx0 && Grid.px[k] < Grid.fx1 && Grid.pz[k] > Grid.fz0 && Grid.pz[k] < Grid.fz1; }
@@ -289,6 +291,8 @@ export class Grid extends Simulated {
     for (let i: i32 = 1; i <= n; i++) { const t = i / n; const cx: i32 = Math.floor(ax + (bx - ax) * t - Grid.x0); const cz: i32 = Math.floor(az + (bz - az) * t - Grid.z0); const ux: i32 = Math.floor(Grid.px[u] - Grid.x0); const uz: i32 = Math.floor(Grid.pz[u] - Grid.z0); const dx: i32 = cx - ux; const dz: i32 = cz - uz; if (dx === 0 && dz === 0) continue; if (Math.abs(dx) > 1 || Math.abs(dz) > 1) return false; let k: i32 = -1; for (let q: i32 = 0; q < 8; q++) if (Grid.wx(q) === dx && Grid.wz(q) === dz) k = q; const w: i32 = Grid.link[u * 8 + k]; if (w % 4 !== 1) return false; u = Math.floor((w - 1) / 4); }
     return true;
   }
+  /** a place somewhere about here, in a square so wide. The dice are rolled first: with a roll inside the question itself the compiler copies the whole map, to be on the safe side */ static by(x: number, y: number, z: number, w: number): i32 { const a = x + Math.random() * w - w / 2; const b = z + Math.random() * w - w / 2; return Grid.near(a, y, b); }
+  /** a place as a point, so far above the ground */ static spotAt(k: i32, up: number): Vec3 { const x = Grid.px[k]; const y = Grid.py[k] + up; const z = Grid.pz[k]; return new Vec3(x, y, z); }
   /** the way from one point to another, last point first. Places near `shun` cost more, and every walker has lanes of his own he likes better. */
   static route(from: i32, to: i32, shun: Vec3, fear: number, taste: i32): i32[] {
     const out: i32[] = []; if (from < 0 || to < 0 || from === to) return out; const cost: number[] = []; const came: i32[] = []; for (let i: i32 = 0; i < Grid.size; i++) { cost.push(1000000); came.push(-1); }
@@ -299,7 +303,7 @@ export class Grid extends Simulated {
       if (u === to) { found = true; break; } const hu = (Math.abs(Grid.px[u] - gx) + Math.abs(Grid.pz[u] - gz)) * 0.72 + Math.abs(Grid.py[u] - gy); if (ru > cost[u] + hu + 0.01) continue;
       for (let k: i32 = 0; k < 8 + Grid.wayA.length; k++) {
         let v: i32 = -1; let c = 1; if (k < 8) { const l: i32 = Grid.link[u * 8 + k]; if (l === 0) continue; v = Math.floor(l / 4); const how: i32 = l % 4; c = k % 2 === 0 ? 1 : 1.414; if (how === 2) { c = 2.6; v = Math.floor((l - 2) / 4); } else if (how === 3) { c = 1.8; v = Math.floor((l - 3) / 4); } else if (how === 0) { c = 1; v = Math.floor(l / 4); } else v = Math.floor((l - 1) / 4); if (Grid.wide) { const ex = Grid.px[v] - Grid.px[u]; const ez = Grid.pz[v] - Grid.pz[u]; c = Math.sqrt(ex * ex + ez * ez); } } else { if (Grid.wayA[k - 8] !== u) continue; v = Grid.wayB[k - 8]; c = 4; }
-        if (Grid.fenced && !Grid.within(v) || Grid.bars.length > 0 && Grid.bars[v] === 1 || Grid.indoors && Grid.out(v)) continue; const la: i32 = Math.floor(Grid.px[v] / 5 + 50); const lb: i32 = Math.floor(Grid.pz[v] / 5 + 50); const lane: i32 = (la * 7 + lb * 13 + taste * 31) % 11; c *= 1 + lane * 0.07; if (fear > 0) { const dx = Grid.px[v] - shun.x; const dz = Grid.pz[v] - shun.z; const q = Math.sqrt(dx * dx + dz * dz); if (q < 11) c += fear * (11 - q) * 0.25; }
+        if (Grid.fenced && !Grid.within(v) || Grid.bars.length > 0 && Grid.bars[v] === 1 || Tide.indoors && Grid.out(v)) continue; const la: i32 = Math.floor(Grid.px[v] / 5 + 50); const lb: i32 = Math.floor(Grid.pz[v] / 5 + 50); const lane: i32 = (la * 7 + lb * 13 + taste * 31) % 11; c *= 1 + lane * 0.07; if (fear > 0) { const dx = Grid.px[v] - shun.x; const dz = Grid.pz[v] - shun.z; const q = Math.sqrt(dx * dx + dz * dz); if (q < 11) c += fear * (11 - q) * 0.25; }
         const g = cost[u] + c; if (g < cost[v] - 0.001) { cost[v] = g; came[v] = u; const f = g + (Math.abs(Grid.px[v] - gx) + Math.abs(Grid.pz[v] - gz)) * 0.72 + Math.abs(Grid.py[v] - gy); heap.push(v); rank.push(f); let i: i32 = heap.length - 1; while (i > 0) { const q: i32 = Math.floor((i - 1) / 2); if (rank[q] <= f) break; heap[i] = heap[q]; rank[i] = rank[q]; i = q; } heap[i] = v; rank[i] = f; }
       }
     }
