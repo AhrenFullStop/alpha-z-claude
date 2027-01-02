@@ -45,11 +45,12 @@ jobs:
         with: { browser: "yes" }
       - run: node tests/run.mjs mp
   iphone:
-    name: iPhone
+    name: "iPhone, ${{ matrix.n }}"
     needs: needs
     if: needs.needs.outputs.mp == 'true'
+    strategy: { fail-fast: false, matrix: { n: [fingers, royale online] } }
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/game
@@ -57,7 +58,11 @@ jobs:
       # the engine every browser on an iPhone has
       - run: npx playwright install --with-deps webkit
         working-directory: tests
-      - run: node tests/run.mjs mp iphone
+      - if: matrix.n == 'fingers'
+        run: node tests/run.mjs mp iphone
+      # fifty people in a real room, one of them on an iPhone
+      - if: matrix.n == 'royale online'
+        run: npm run build && node tests/run.mjs built online-royale
   built:
     name: "Built game, ${{ matrix.n }}"
     needs: needs
