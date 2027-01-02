@@ -43,7 +43,7 @@ jobs:
     needs: site
     if: "!cancelled()"
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url || steps.again.outputs.page_url }}" }
     steps:
       - uses: actions/download-artifact@v4
         with: { name: site-main, path: out }
@@ -59,6 +59,16 @@ jobs:
         run: if [ -d site ]; then rm -rf out/next; mv site out/next; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: out }
+        # a name of its own for every try: two packages of one name, and GitHub publishes neither
+        with: { path: out, name: "github-pages-${{ github.run_attempt }}" }
       - id: d
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with: { artifact_name: "github-pages-${{ github.run_attempt }}" }
+      # now and then GitHub cannot find what it was given a second ago
+      - if: steps.d.outcome != 'success'
+        run: sleep 30
+      - if: steps.d.outcome != 'success'
+        id: again
+        uses: actions/deploy-pages@v4
+        with: { artifact_name: "github-pages-${{ github.run_attempt }}" }
