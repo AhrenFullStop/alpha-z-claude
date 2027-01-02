@@ -3,3 +3,4 @@ dist
 *.log
 .claude
 src/mp/game
+tests/out

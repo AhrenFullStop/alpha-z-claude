@@ -1,0 +1,71 @@
+# Every change goes to the branch "next" first. Its preview is published at once; at the same time it is tested, and when everything has passed it becomes the game itself.
+name: Next
+on:
+  push: { branches: [next] }
+permissions: { contents: read }
+concurrency: { group: next, cancel-in-progress: true }
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      # published from main, because only main may publish
+      - run: gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: "${{ github.token }}" }
+  needs:
+    name: What needs testing
+    runs-on: ubuntu-latest
+    outputs: { story: "${{ steps.n.outputs.story }}", mp: "${{ steps.n.outputs.mp }}", built: "${{ steps.n.outputs.built }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: n
+        run: node tests/needs.mjs origin/main --github
+  story:
+    name: "Story ${{ matrix.n }}"
+    needs: needs
+    if: needs.needs.outputs.story != '[]'
+    strategy: { fail-fast: false, matrix: { n: "${{ fromJSON(needs.needs.outputs.story) }}" } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/game
+        with: { browser: "yes" }
+      - run: node tests/run.mjs story ${{ matrix.n }}
+  mp:
+    name: Multiplayer
+    needs: needs
+    if: needs.needs.outputs.mp == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/game
+        with: { browser: "yes" }
+      - run: node tests/run.mjs mp
+  built:
+    name: Built game
+    needs: needs
+    if: needs.needs.outputs.built == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/game
+        with: { browser: "yes" }
+      - run: npm run build
+      - run: node tests/run.mjs built
+  release:
+    name: Release
+    needs: [needs, story, mp, built]
+    if: "!cancelled() && needs.needs.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')"
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      # only ever forward: if main has gone somewhere else meanwhile, this fails and nothing is lost
+      - run: git push origin "$GITHUB_SHA:refs/heads/main"
+      - run: gh workflow run pages.yml --ref main
+        env: { GH_TOKEN: "${{ github.token }}" }

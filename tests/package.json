@@ -1,0 +1,9 @@
+{
+  "name": "alpha-z-tests",
+  "private": true,
+  "type": "commonjs",
+  "description": "What the tests need and the game does not",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

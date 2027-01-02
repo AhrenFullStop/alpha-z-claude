@@ -1,3 +1,4 @@
+# Puts two things on the web: the game (branch main) and, under /next/, its preview (branch next). Always both, because a publication replaces everything.
 name: Publish
 on:
   push: { branches: [main] }
@@ -5,19 +6,59 @@ on:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
+  site:
+    name: "Build ${{ matrix.of }}"
+    strategy: { fail-fast: false, matrix: { of: [main, next] } }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.of }}" }
+      - id: at
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # whichever of the two has not changed is not built again
+      - id: kept
+        uses: actions/cache/restore@v4
+        with: { path: site, key: "site-${{ matrix.of }}-${{ steps.at.outputs.sha }}" }
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: ./.github/actions/game
+        with: { browser: "${{ matrix.of == 'next' && 'yes' || '' }}" }
+      # The token lets this build into the free rooms at purrnet.dev. It lives in the repository's secrets and nowhere else.
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: npm run build
+        env:
+          PURR_CONSENSUS_PUBLISHER_TOKEN: "${{ secrets.PURR_CONSENSUS_PUBLISHER_TOKEN }}"
+          PREVIEW: "${{ matrix.of == 'next' && '1' || '' }}"
+          GITHUB_SHA_SHORT: "${{ steps.at.outputs.sha }}"
+      # nobody has tested the preview yet: at least it has to start
+      - if: steps.kept.outputs.cache-hit != 'true' && matrix.of == 'next'
+        run: node tests/run.mjs smoke
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: mv dist site
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: site, key: "site-${{ matrix.of }}-${{ steps.at.outputs.sha }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: "site-${{ matrix.of }}", path: site, compression-level: 0, retention-days: 1 }
   deploy:
+    needs: site
+    if: "!cancelled()"
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
-      - run: npm ci
-      # The token lets this build into the free rooms at purrnet.dev. It lives in the repository's secrets and nowhere else.
-      - run: npm run build
-        env: { PURR_CONSENSUS_PUBLISHER_TOKEN: "${{ secrets.PURR_CONSENSUS_PUBLISHER_TOKEN }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: site-main, path: out }
+      - id: fresh
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: { name: site-next, path: out/next }
+      # a preview that does not even start is not shown: the last good one stays
+      - if: steps.fresh.outcome != 'success'
+        uses: actions/cache/restore@v4
+        with: { path: site, key: site-next-none, restore-keys: site-next- }
+      - if: steps.fresh.outcome != 'success'
+        run: if [ -d site ]; then rm -rf out/next; mv site out/next; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+        with: { path: out }
       - id: d
         uses: actions/deploy-pages@v4

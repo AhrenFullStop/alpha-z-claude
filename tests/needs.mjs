@@ -1,0 +1,16 @@
+// Which tests does a change need? Follows the imports of both pages, and looks where the changed files are used. Whatever it cannot place needs everything.
+//   node tests/needs.mjs origin/main           for people
+//   node tests/needs.mjs origin/main --github  for the workflow
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), is = f => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).isFile();
+/** every file a page is made of */ function made(html) { const S = new Set([html]); for (const f of S) { if (!/\.(html|ts|js|mjs|css)$/.test(f)) continue; for (const m of read(f).matchAll(/(?:from\s*|import\s*\(?\s*|src=|href=|url\(\s*)['"]([^'"]+)['"]/g)) { const q = m[1].split('?')[0]; if (!/^[./]/.test(q)) continue; const p = path.posix.normalize(q[0] === '/' ? q.slice(1) : path.posix.join(path.posix.dirname(f), q)); const hit = [p, p + '.ts', p + '/index.ts', p.replace(/\.js$/, '.ts')].find(is); if (hit) S.add(hit); } } return S; }
+const PAGES = { story: made('index.html'), mp: made('mp.html') }, text = Object.fromEntries(Object.entries(PAGES).map(([k, S]) => [k, [...S].filter(f => /\.(html|ts|js|css|json)$/.test(f)).map(read).join('\n')]));
+/** what one changed file asks for: s the story, m multiplayer, b the built game */ export function asks(f) {
+  if (/^docs\/|\.md$|^LICENSE$|^\.gitignore$|^tools\/pipeline\//.test(f)) return ''; if (/^tests\/story\//.test(f)) return 's'; if (/^tests\/mp\//.test(f)) return 'mb'; if (/^tests\/built-/.test(f) || /^tools\/sw/.test(f)) return 'b';
+  if (f.startsWith('src/') || f === 'index.html' || f === 'mp.html') { const s = PAGES.story.has(f), m = PAGES.mp.has(f); return s && m ? 'smb' : s ? 'sb' : m ? 'mb' : 'smb'; }
+  if (f.startsWith('public/')) { const n = path.basename(f).replace(/\.\w+$/, ''), s = text.story.includes(n), m = text.mp.includes(n); return s || !m ? 'smb' : 'mb'; }
+  return 'smb'; }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const base = process.argv[2] ?? 'origin/main'; let files = null; try { files = execFileSync('git', ['diff', '--name-only', '--no-renames', `${base}...HEAD`], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean); } catch { /* nothing to compare with: everything */ }
+  const why = { s: [], m: [], b: [] }; for (const f of files ?? ['?']) for (const k of files ? asks(f) : 'smb') why[k].push(f); const pairs = ['1 2', '3 4', '5 6', '7 8', '9 10', '11 12', '13 14', '15 16', '17 18', 'q1 q2', 'q3 q4', 'q5 q6', 'q7'];
+  const line = (t, L) => console.log(`${t}: ${L.length ? 'yes, because of ' + L.slice(0, 4).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'not needed'}`); console.log(`${files?.length ?? 'unknown'} files changed since ${base}`); line('story tests', why.s); line('multiplayer tests', why.m); line('tests of the built game', why.b);
+  if (process.argv.includes('--github')) fs.appendFileSync(process.env.GITHUB_OUTPUT, `story=${JSON.stringify(why.s.length ? pairs : [])}\nmp=${why.m.length > 0}\nbuilt=${why.b.length > 0}\n`); }
