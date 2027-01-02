@@ -31,7 +31,7 @@ export async function boot(canvas: HTMLCanvasElement) {
   app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW); app.setCanvasResolution(pc.RESOLUTION_AUTO);
   pc.basisInitialize({ glueUrl: base + 'basis/basis.wasm.js', wasmUrl: base + 'basis/basis.wasm.wasm', fallbackUrl: base + 'basis/basis.js', lazyInit: false } as any);
   setRes(); window.addEventListener('resize', () => { app.resizeCanvas(); });
-  /* for tests on machines without a graphics card: everything runs, but hardly anything is drawn */ if (/[?&]lean\b/.test(location.search)) { app.autoRender = false; setInterval(() => { app.renderNextFrame = true; }, 1500); }
+  /* for tests on machines without a graphics card: everything runs, but hardly anything is drawn */ if (/[?&]lean\b/.test(location.search)) { app.autoRender = false; /* the slower a picture was, the longer until the next one */ const go = () => { const t = performance.now(); app.once('frameend', () => setTimeout(go, Math.max(1500, (performance.now() - t) * 9))); app.renderNextFrame = true; }; setTimeout(go, 200); }
   return app;
 }
 export function setRes() { const cap = Q.q === 'high' ? Q.touch ? 1.85 : 2 : 1.25; device.maxPixelRatio = Math.min(window.devicePixelRatio, cap); app?.resizeCanvas(); }
