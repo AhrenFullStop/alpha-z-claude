@@ -1,7 +1,7 @@
 // Runs tests and judges them. Starts the servers they need, stops them again, and gives a failed test one more try by itself.
 //   node tests/run.mjs story 1 2        story tests, side by side (all of them without numbers, two at a time)
 //   node tests/run.mjs mp               two players, bad line included, and one whole match
-//   node tests/run.mjs built            the built game in dist/ (or only built-story, built-royale, built-mp)
+//   node tests/run.mjs built            the built game in dist/ (or only built-story, built-royale, built-mp, built-online)
 //   node tests/run.mjs smoke            only: does the built game start, both pages of it
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(HERE), [kind, ...args] = process.argv.slice(2); fs.mkdirSync(path.join(HERE, 'out'), { recursive: true });
@@ -16,6 +16,7 @@ const TESTS = {
   'built-doors': { f: 'built-doors.cjs', s: 250, ok: has(/title/, /lobby/, /errors \[\] bad \[\]/) },
   'built-story': { f: 'built-story.cjs', s: 300, ok: has(/errors \[\] bad \[\]/, /lost false/) },
   'built-royale': { f: 'built-royale.cjs', s: 300, ok: has(/errors 0/, /\d+ ?alive/) },
+  'built-online': { f: 'built-online.cjs', s: 300, ok: t => has(/room says (.+\||\|play\|)/)(t) || (/^! /m.test(t) ? 'an error on the page' : '') },
   'built-mp': { f: 'built-mp.cjs', s: 420, ok: t => has(/hud play\|/, /map pictures \d{3}/)(t) || (/^! /m.test(t) ? 'an error on the page' : '') },
 };
 const up = [], wait = ms => new Promise(r => setTimeout(r, ms)), node = process.execPath;
@@ -30,7 +31,7 @@ async function group(names, side) { const bad = [], todo = [...names], lost = []
 let bad = []; try {
   if (kind === 'story') { const L = args.length ? args : STORY; for (const n of L) if (!ENDS[n]) throw new Error('no such story test: ' + n); await serve(vite('--port', '5199'), 'http://127.0.0.1:5199/src/main.ts'); bad = await group(L, 2); }
   else if (kind === 'mp') { await serve(vite('--port', '5197'), 'http://127.0.0.1:5197/src/mp/main.ts'); await serve(['node_modules/@purrnet/vite/bin/purr-relay.mjs'], 'http://127.0.0.1:5280/'); bad = await group(args.length ? args : ['two-land', 'two-mark', 'match'], 1); }
-  else if (kind === 'built' || kind === 'smoke') { await serve(vite('preview', '--port', '5198'), 'http://127.0.0.1:5198/'); bad = await group(kind === 'smoke' ? ['built-doors'] : args.length ? args : ['built-story', 'built-royale', 'built-mp'], 1); }
+  else if (kind === 'built' || kind === 'smoke') { await serve(vite('preview', '--port', '5198'), 'http://127.0.0.1:5198/'); bad = await group(kind === 'smoke' ? ['built-doors'] : args.length ? args : ['built-story', 'built-royale', 'built-mp', 'built-online'], 1); }
   else throw new Error('story, mp, built or smoke?');
 } catch (e) { console.log('FAILED ', e.message); bad.push('set-up'); for (const f of fs.readdirSync(path.join(HERE, 'out')).filter(f => f.startsWith('server-'))) console.log(f, fs.readFileSync(path.join(HERE, 'out', f), 'utf8').slice(-1500)); }
 console.log(bad.length ? `NOT GOOD: ${bad.join(', ')}` : 'all good'); process.exit(bad.length ? 1 : 0);
